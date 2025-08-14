@@ -7,19 +7,19 @@ from api.views.authentication import create_token
 def test_create_token_success():
     """Test successful token creation"""
     # Create a test user to add to the test database
-    user = User.objects.create(email='test@example.com', password='password123')
+    user = User.objects.create(email='test@example.com', password='password123', first_name='Test', last_name='User')
     
     # Create test client
     client = Client()
     
     # Make POST request to the view
-    response = client.post('/api/tokens', {
+    response = client.post('/api/login', {
         'email': 'test@example.com',
         'password': 'password123'
     }, content_type='application/json')
     
     # Check response
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert 'token' in response.json()
 
 @pytest.mark.django_db
@@ -31,7 +31,7 @@ def test_create_token_invalid_credentials():
     client = Client()
     
     # Test wrong password
-    response = client.post('/api/tokens', {
+    response = client.post('/api/login', {
         'email': 'test@example.com',
         'password': 'wrongpassword'
     }, content_type='application/json')
@@ -45,7 +45,7 @@ def test_create_token_missing_fields():
     client = Client()
     
     # Test missing password
-    response = client.post('/api/tokens', {
+    response = client.post('/api/login', {
         'email': 'test@example.com'
     }, content_type='application/json')
     
