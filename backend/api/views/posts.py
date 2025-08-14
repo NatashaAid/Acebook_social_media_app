@@ -4,7 +4,7 @@ import json
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.forms.models import model_to_dict
-
+from ..models.user import User
 from ..lib.token import generate_token, token_required
 from ..models.post import Post
 
@@ -14,10 +14,13 @@ def posts(request):
     """Handle both GET (get all posts) and POST (create post) requests"""
     
     if request.method == 'GET':
-        posts = Post.objects.all()
+
+
+        posts = Post.objects.all().order_by('-published_date')
+
         post_list = [model_to_dict(post) for post in posts]
 
-        user_id = request.GET.get('user_id', 1)  # Hardcoded fallback for now
+        user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
 
         return JsonResponse({'posts': post_list, 'token': token})
@@ -25,14 +28,26 @@ def posts(request):
     elif request.method == 'POST':
         try:
             data = json.loads(request.body)
+
+            try:
+                user = User.objects.get(id=request.user_id)
+               
+            
+            except User.DoesNotExist:
+                return JsonResponse({'error': 'User not found.'}, status=404)
+
+
             
             post = Post.objects.create(
-                title=data['title'],
-                message=data['message'] 
+                user=user,
+                text=data['text'],
+                img_url=data.get("img_url", None),
+
+    
             )
 
-            user_id = data.get('user_id', 1)  # Dummy fallback for now
-            token = generate_token(user_id)
+    
+            token = generate_token(user.id)
 
             return JsonResponse({'message': 'Post created', 'token': token}, status=201)
 
