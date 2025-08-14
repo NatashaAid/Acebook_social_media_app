@@ -6,6 +6,6 @@ from .views.authentication import create_token, protected_endpoint
 urlpatterns = [
     path('posts', posts),
     path('users', create_user),
-    path('tokens', create_token),
+    path('login', create_token),
     path('protected', protected_endpoint)
 ]

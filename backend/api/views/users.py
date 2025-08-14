@@ -24,6 +24,6 @@ def create_user(request):
             email=data['email'],
             password=data['password']
         )
-        return JsonResponse({'user': model_to_dict(user)}, status=201)
+        return JsonResponse({'user': model_to_dict(user)}, status=200)
     except KeyError as e:
         return JsonResponse({'error': "Email and password are required"}, status=400)

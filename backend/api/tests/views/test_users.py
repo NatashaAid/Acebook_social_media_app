@@ -10,7 +10,7 @@ def test_create_user():
         'email': 'test@test.com',
         'password': 'test'
     }, content_type='application/json')
-    assert response.status_code == 201
+    assert response.status_code == 200
 
     # Jsonify the response and verify the user data
     json_response = response.json()
