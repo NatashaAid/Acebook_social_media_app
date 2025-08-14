@@ -46,10 +46,26 @@ def posts(request):
     
             )
 
+
+            post_data = {
+                'id': post.id,
+                'user': {
+                    'id': post.user.id,
+                    'first_name': post.user.first_name,
+                    'last_name': post.user.last_name,
+                },
+                'text': post.text,
+                'img_url': post.img_url if post.img_url else None,
+                'published_date': post.published_date.isoformat(),
+                'likes_count': post.likes.count(),
+                'liked_by_user_ids': list(post.likes.values_list('id', flat=True)),
+            }
+
+
     
             token = generate_token(user.id)
 
-            return JsonResponse({'message': 'Post created', 'token': token}, status=201)
+            return JsonResponse({'post': post_data,'message': 'Post created', 'token': token}, status=201)
 
         except (KeyError, json.JSONDecodeError) as e:
             return JsonResponse({'error': f'Invalid input {e}'}, status=400)
