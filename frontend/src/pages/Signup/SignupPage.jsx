@@ -147,7 +147,7 @@ export function SignupPage() {
           value={firstName}
           onChange={handleFirstNameChange}
         />
-       <label htmlFor="last-name">Last Name:</label>
+        <label htmlFor="last-name">Last Name:</label>
         <input
           id="last-name"
           type="text"
