@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
+import { describe, expect, vi } from "vitest";
 
 import { useNavigate } from "react-router-dom";
 import { signup } from "../../src/services/authentication";
@@ -73,4 +73,99 @@ describe("Signup Page", () => {
 
     expect(navigateMock).toHaveBeenCalledWith("/signup");
   });
+describe("password validation",()=>{
+    test("shows error for password shorter than 8 characters", async () =>{
+    render(<SignupPage />)
+    const user = userEvent.setup();
+    
+    await user.type(screen.getByLabelText("First Name:"), "John");
+    await user.type(screen.getByLabelText("Last Name:"), "Doe");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "Test1!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "Test1!");
+    await user.click(screen.getByRole("submit-button"));
+    
+
+    await user.click(screen.getByRole("submit-button"))
+
+    expect(screen.getByText(/Password invalid.*At least 8 characters/)).toBeDefined();
+    expect(signup).not.toHaveBeenCalled()
+  })
+  test("shows error for password without uppercase letter", async ()=>{
+    render(<SignupPage />)
+
+    const user =userEvent.setup()
+    await user.type(screen.getByLabelText("First Name:"), "John");
+    await user.type(screen.getByLabelText("Last Name:"), "Doe");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "test1234!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "test1234!");
+    await user.click(screen.getByRole("submit-button"));
+    
+    expect(screen.getByText(/Password invalid.*At least one uppercase letter/)).toBeDefined();
+    expect(signup).not.toHaveBeenCalled();
+  })
+
+  test("shows error whe passwords don't match", async ()=>{
+    render(<SignupPage />);
+    const user = userEvent.setup();
+    
+    await user.type(screen.getByLabelText("First Name:"), "John");
+    await user.type(screen.getByLabelText("Last Name:"), "Doe");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "Test1234!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "Test5678!");
+    await user.click(screen.getByRole("submit-button"));
+    
+    expect(screen.getByText("Passwords do not match")).toBeDefined();
+    expect(signup).not.toHaveBeenCalled();
+  })
+  test("shows success messages when passwords match", async ()=>{
+    render(<SignupPage />)
+    const user= userEvent.setup();
+
+
+    await user.type(screen.getByLabelText("First Name:"), "John");
+    await user.type(screen.getByLabelText("Last Name:"), "Doe");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "Test1234!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "Test1234!");
+    await user.click(screen.getByRole("submit-button"))
+    
+    expect(screen.getByText("Passwords match")).toBeDefined();
+
+  })
+})
+describe("Email Validation", ()=>{
+  test("shows error for invalid email format", async () =>{
+    render(<SignupPage />)
+    const user = userEvent.setup()
+
+    await user.type(screen.getByLabelText("First Name:"), "John123");
+    await user.type(screen.getByLabelText("Last Name:"), "Doe");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "Test1234!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "Test1234!");
+    await user.click(screen.getByRole("submit-button"));
+    
+
+    expect(screen.getByText("Names must only contain letters")).toBeDefined();
+    expect(signup).not.toHaveBeenCalled();
+  })
+  test("allows hyphens and apostrophes in names", async ()=>{
+
+    render(<SignupPage />)
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText("First Name:"), "Mary-Jane");
+    await user.type(screen.getByLabelText("Last Name:"), "O'Connor");
+    await user.type(screen.getByLabelText("Email:"), "test@email.com");
+    await user.type(screen.getByLabelText("Password:"), "Test1234!");
+    await user.type(screen.getByLabelText("Confirm Password:"), "Test1234!");
+    await user.click(screen.getByRole("submit-button"));
+    
+    expect(signup).toHaveBeenCalled();
+  })
+})
+
 });

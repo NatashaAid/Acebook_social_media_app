@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { signup } from "../../services/authentication";
 import "./SignupPage.css"
 
-//firstname, lastname, email, password, profile,pic
+
 
 export function SignupPage() {
   const [email, setEmail] = useState("");
@@ -25,7 +25,8 @@ export function SignupPage() {
     const regex = /^[a-zA-Z\s'-]+$/; // allows letters, spaces, hyphens, apostrophes
     return regex.test(name);
   }
-    
+  
+  //makes sure password passes certain criteria
   function validatePassword(password) {
   const errors = [];
 
@@ -51,6 +52,8 @@ export function SignupPage() {
   return errors;
 }
 
+
+//checks password to make sure it displays correct message and that they match
   function checkPassword(password, confirmPassword){
 
     const validationErr =validatePassword(password);
