@@ -7,7 +7,7 @@ from api.views.authentication import create_token
 def test_create_token_success():
     """Test successful token creation"""
     # Create a test user to add to the test database
-    user = User.objects.create(email='test@example.com', password='password123', first_name='first', last_name='last')
+    user = User.objects.create(email='test@example.com', password='password123', first_name='Test', last_name='User')
     
     # Create test client
     client = Client()
