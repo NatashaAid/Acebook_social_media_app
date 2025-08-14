@@ -169,7 +169,7 @@ export function SignupPage() {
         <label htmlFor="cnfrm-password">Confirm Password:</label>
         <input
           placeholder="Confirm"
-          id="confirm-password"
+          id="cnfrm-password"
           type="password"
           value={confirmPassword}
           onChange={handleCnfrmPasswordChange}

@@ -24,12 +24,19 @@ vi.mock("../../src/services/authentication", () => {
 async function completeSignupForm() {
   const user = userEvent.setup();
 
+
+  const firstNameEl= screen.getByLabelText("First Name:")
+  const lastNameEl= screen.getByLabelText("Last Name:")
   const emailInputEl = screen.getByLabelText("Email:");
   const passwordInputEl = screen.getByLabelText("Password:");
+  const confirmPasswordEl= screen.getByLabelText("Confirm Password:")
   const submitButtonEl = screen.getByRole("submit-button");
-
+  
+  await user.type(firstNameEl, "John");
+  await user.type(lastNameEl, "Doe");
   await user.type(emailInputEl, "test@email.com");
-  await user.type(passwordInputEl, "1234");
+  await user.type(passwordInputEl, "Test1234!");
+  await user.type(confirmPasswordEl, "Test1234!");
   await user.click(submitButtonEl);
 }
 
@@ -43,7 +50,7 @@ describe("Signup Page", () => {
 
     await completeSignupForm();
 
-    expect(signup).toHaveBeenCalledWith("test@email.com", "1234");
+    expect(signup).toHaveBeenCalledWith("test@email.com", "Test1234!");
   });
 
   test("navigates to /login on successful signup", async () => {
