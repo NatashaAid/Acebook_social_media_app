@@ -128,8 +128,9 @@ export function SignupPage() {
   }
 
   function handleCnfrmPasswordChange(event){
-    setConfirmPassword(event.target.value)
-    checkPassword(event.target.value, confirmPassword)
+    const newConfirm = event.target.value
+    setConfirmPassword(newConfirm)
+    checkPassword(password, newConfirm)
   }
 
 
