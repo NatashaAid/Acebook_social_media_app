@@ -8,5 +8,4 @@ urlpatterns = [
     path('users', create_user),
     path('tokens', create_token),
     path('protected', protected_endpoint),
-    path('login', create_token),
 ]
