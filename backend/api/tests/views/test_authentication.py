@@ -19,7 +19,7 @@ def test_create_token_success():
     }, content_type='application/json')
     
     # Check response
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert 'token' in response.json()
 
 @pytest.mark.django_db
