@@ -77,3 +77,45 @@ def posts(request):
     
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+
+
+
+@token_required
+@csrf_exempt
+def single_post(request, post_id):
+     
+    try:
+            post = Post.objects.get(id=post_id)
+
+            post_data = {
+                'id': post.id,
+                'user': {'id': post.user.id,
+                         'first_name': post.user.first_name,
+                         'last_name': post.user.last_name,
+                         'email': post.user.email,
+                         'password': post.user.password
+                         },
+                'text': post.text,
+                'img_url': post.img_url if post.img_url else None,
+                'published_date': post.published_date,
+                'likes_count': post.likes.count(),
+                'liked_by_user_ids': list(post.likes.values_list('id', flat=True))}
+            
+
+            return JsonResponse({'post': post_data}, status=200)
+
+
+        
+
+    except Post.DoesNotExist:
+
+            return JsonResponse({'error': 'Post not found'}, status=404)
+        
+    
+ 
+    
+
+    
+
