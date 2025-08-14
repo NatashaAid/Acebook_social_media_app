@@ -18,7 +18,12 @@ def posts(request):
 
         posts = Post.objects.all().order_by('-published_date')
 
-        post_list = [model_to_dict(post) for post in posts]
+        post_list = []
+        for post in posts:
+            post_dict = model_to_dict(post)
+            post_dict['likes_count'] = post.likes.count()
+            post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
+            post_list.append(post_dict)
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
