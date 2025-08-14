@@ -16,6 +16,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -80,11 +85,16 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+DATABASE_USER = os.getenv('DATABASE_USER') 
+DATABASE_NAME = os.getenv('DATABASE_NAME')
+
+
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'acebook_django',  # <- make sure this matches your db
-        'USER': '',
+        'NAME': DATABASE_NAME,  # <- make sure this matches your db
+        'USER': DATABASE_USER,
         'PASSWORD': '',
         'HOST': 'localhost',
         'PORT': '5432',
