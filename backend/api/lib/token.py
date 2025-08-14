@@ -32,6 +32,7 @@ def verify_token(token):
         payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
         
         user_id = payload.get('user_id')
+        print(user_id, "HELLO FROM TOKEN!!!")
         if not user_id:
             raise jwt.InvalidTokenError("No user_id claim in JWT token")
         
