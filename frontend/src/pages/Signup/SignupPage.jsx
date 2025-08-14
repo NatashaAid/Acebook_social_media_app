@@ -103,7 +103,7 @@ export function SignupPage() {
     if (!passwordsMatch) return;
 
     try {
-      await signup(email, password);
+      await signup(email, password, firstName, lastName);
       navigate("/login");
     } catch (err) {
       console.error(err);
