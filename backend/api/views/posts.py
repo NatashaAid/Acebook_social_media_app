@@ -85,33 +85,29 @@ def posts(request):
 @token_required
 @csrf_exempt
 def single_post(request, post_id):
-     
     try:
-            post = Post.objects.get(id=post_id)
+        post = Post.objects.get(id=post_id)
 
-            post_data = {
-                'id': post.id,
-                'user': {'id': post.user.id,
-                         'first_name': post.user.first_name,
-                         'last_name': post.user.last_name,
-                         'email': post.user.email,
-                         'password': post.user.password
-                         },
-                'text': post.text,
-                'img_url': post.img_url if post.img_url else None,
-                'published_date': post.published_date,
-                'likes_count': post.likes.count(),
-                'liked_by_user_ids': list(post.likes.values_list('id', flat=True))}
-            
+        post_data = {
+            'id': post.id,
+            'user': {
+                'id': post.user.id,
+                'first_name': post.user.first_name,
+                'last_name': post.user.last_name,
+                'email': post.user.email,
+                'password': post.user.password
+            },
+            'text': post.text,
+            'img_url': post.img_url if post.img_url else None,
+            'published_date': post.published_date,
+            'likes_count': post.likes.count(),
+            'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
+        }
 
-            return JsonResponse({'post': post_data}, status=200)
-
-
-        
+        return JsonResponse({'post': post_data}, status=200)
 
     except Post.DoesNotExist:
-
-            return JsonResponse({'error': 'Post not found'}, status=404)
+        return JsonResponse({'error': 'Post not found'}, status=404)
         
     
  
@@ -119,3 +115,39 @@ def single_post(request, post_id):
 
     
 
+@token_required
+@csrf_exempt
+def like_unlike_post(request, post_id):
+    '''Handles POST (like post) and DELETE (unlike post) requests for liking/unliking a post'''
+
+    if request.method == 'POST':
+        try:
+            post = Post.objects.get(id=post_id)
+            user = User.objects.get(id=request.user_id)
+            if post.likes.filter(id=user.id).exists():
+                return JsonResponse({'error': 'User has already liked this post'}, status=400)
+            post.likes.add(user)
+            post.save()
+            return JsonResponse({'like_count': post.likes.count()}, status=200)
+
+        except Post.DoesNotExist:
+            return JsonResponse({'error': 'Post not found'}, status=404)
+        except User.DoesNotExist:
+            return JsonResponse({'error': 'User not found'}, status=404)
+
+    elif request.method == 'DELETE':
+        try:
+            post = Post.objects.get(id=post_id)  
+            user = User.objects.get(id=request.user_id)  
+            if not post.likes.filter(id=user.id).exists():  
+                return JsonResponse({'error': 'Not liked yet'}, status=400)
+            post.likes.remove(user)
+            post.save()
+            return JsonResponse({'like_count': post.likes.count()}, status=200) 
+        except Post.DoesNotExist:
+            return JsonResponse({'error': 'Post not found'}, status=404)
+        except User.DoesNotExist:
+            return JsonResponse({'error': 'User not found'}, status=404)
+
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)

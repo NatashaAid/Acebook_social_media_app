@@ -1,6 +1,6 @@
 import pytest
 from django.test import Client
-from api.views.posts import posts
+from api.views.posts import posts, like_unlike_post
 from api.models.user import User
 
 from api.lib.token import generate_token
@@ -99,9 +99,102 @@ def test_post_not_found():
 
 
 
+@pytest.mark.django_db
+def test_like_post_success():
+    client = Client()
+
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(
+        text="Great post",
+        user=user
+    )
+    token = generate_token_test(user.id)
+    response = client.post(f'/api/posts/{post.id}/like', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 200 # Checks if the response status is successful
+    assert response.json().get('like_count') == 1  # Checks if the like count is updated correctly by 1
+    post.refresh_from_db()
+    assert post.likes.filter(id=user.id).exists() # Checks user is in the post's likes
+
+
+@pytest.mark.django_db
+def test_like_post_already_liked():
+    client = Client()
+
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(
+        text="Nice post",
+        user=user
+    )
+    post.likes.add(user)  
+    token = generate_token_test(user.id)
+    response = client.post(f'/api/posts/{post.id}/like', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 400
+    assert response.json()['error'] == 'User has already liked this post'
+
+
+@pytest.mark.django_db
+def test_unlike_post_success():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(
+        text="Great post",
+        user=user
+    )
+    post.likes.add(user)  
+    token = generate_token_test(user.id)
+    response = client.delete(f'/api/posts/{post.id}/like', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 200
+    assert response.json()['like_count'] == 0  # Checks if the like count is updated correctly after unliking
+    post.refresh_from_db()
+    assert not post.likes.filter(id=user.id).exists()  # User should no longer be in post's likes
 
 
 
+@pytest.mark.django_db
+def test_like_post_not_found():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    token = generate_token_test(user.id)
+    response = client.post('/api/posts/123/like', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 404 # Checks if the post not found error is returned
+    assert response.json()['error'] == 'Post not found' 
 
 
+@pytest.mark.django_db
+def test_like_post_requesting_user_not_found():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    ) 
+    post = Post.objects.create(
+        text="Great post",
+        user=user
+    )
 
+    token = generate_token_test(40404) # token generated for non-existent user id
+    response = client.post(f'/api/posts/{post.id}/like', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 404
+    assert response.json()['error'] == 'User not found'
