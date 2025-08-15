@@ -1,10 +1,12 @@
 // docs: https://vitejs.dev/guide/env-and-mode.html
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
-export async function login(email, password) {
+export async function login(email, password, firstName, lastName) {
   const payload = {
     email: email,
     password: password,
+    first_name: firstName,
+    last_name: lastName
   };
 
   const requestOptions = {
@@ -28,10 +30,12 @@ export async function login(email, password) {
   }
 }
 
-export async function signup(email, password) {
+export async function signup(email, password, firstName, lastName) {
   const payload = {
     email: email,
     password: password,
+    first_name: firstName,
+    last_name: lastName
   };
 
   const requestOptions = {

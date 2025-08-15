@@ -50,7 +50,7 @@ describe("Signup Page", () => {
 
     await completeSignupForm();
 
-    expect(signup).toHaveBeenCalledWith("test@email.com", "Test1234!");
+    expect(signup).toHaveBeenCalledWith("test@email.com", "Test1234!","John", "Doe");
   });
 
   test("navigates to /login on successful signup", async () => {

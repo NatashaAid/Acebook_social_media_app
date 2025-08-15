@@ -103,7 +103,7 @@ export function SignupPage() {
     if (!passwordsMatch) return;
 
     try {
-      await signup(email, password);
+      await signup(email, password, firstName, lastName);
       navigate("/login");
     } catch (err) {
       console.error(err);
@@ -128,8 +128,9 @@ export function SignupPage() {
   }
 
   function handleCnfrmPasswordChange(event){
-    setConfirmPassword(event.target.value)
-    checkPassword(event.target.value, confirmPassword)
+    const newConfirm = event.target.value
+    setConfirmPassword(newConfirm)
+    checkPassword(password, newConfirm)
   }
 
 
@@ -147,7 +148,7 @@ export function SignupPage() {
           value={firstName}
           onChange={handleFirstNameChange}
         />
-       <label htmlFor="last-name">Last Name:</label>
+        <label htmlFor="last-name">Last Name:</label>
         <input
           id="last-name"
           type="text"
