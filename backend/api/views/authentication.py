@@ -30,7 +30,7 @@ def create_token(request):
         
         token = generate_token(user.id)
         
-        return JsonResponse({'token': token}, status=201)
+        return JsonResponse({'token': token}, status=200)
         
     except (KeyError, json.JSONDecodeError) as e:
         return JsonResponse({'error': f'Invalid input. {e}'}, status=400)

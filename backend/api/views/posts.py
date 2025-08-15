@@ -18,7 +18,12 @@ def posts(request):
 
         posts = Post.objects.all().order_by('-published_date')
 
-        post_list = [model_to_dict(post) for post in posts]
+        post_list = []
+        for post in posts:
+            post_dict = model_to_dict(post)
+            post_dict['likes_count'] = post.likes.count()
+            post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
+            post_list.append(post_dict)
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
@@ -46,13 +51,71 @@ def posts(request):
     
             )
 
+
+            post_data = {
+                'id': post.id,
+                'user': {
+                    'id': post.user.id,
+                    'first_name': post.user.first_name,
+                    'last_name': post.user.last_name,
+                },
+                'text': post.text,
+                'img_url': post.img_url if post.img_url else None,
+                'published_date': post.published_date.isoformat(),
+                'likes_count': post.likes.count(),
+                'liked_by_user_ids': list(post.likes.values_list('id', flat=True)),
+            }
+
+
     
             token = generate_token(user.id)
 
-            return JsonResponse({'message': 'Post created', 'token': token}, status=201)
+            return JsonResponse({'post': post_data,'message': 'Post created', 'token': token}, status=201)
 
         except (KeyError, json.JSONDecodeError) as e:
             return JsonResponse({'error': f'Invalid input {e}'}, status=400)
     
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+
+
+
+@token_required
+@csrf_exempt
+def single_post(request, post_id):
+     
+    try:
+            post = Post.objects.get(id=post_id)
+
+            post_data = {
+                'id': post.id,
+                'user': {'id': post.user.id,
+                         'first_name': post.user.first_name,
+                         'last_name': post.user.last_name,
+                         'email': post.user.email,
+                         'password': post.user.password
+                         },
+                'text': post.text,
+                'img_url': post.img_url if post.img_url else None,
+                'published_date': post.published_date,
+                'likes_count': post.likes.count(),
+                'liked_by_user_ids': list(post.likes.values_list('id', flat=True))}
+            
+
+            return JsonResponse({'post': post_data}, status=200)
+
+
+        
+
+    except Post.DoesNotExist:
+
+            return JsonResponse({'error': 'Post not found'}, status=404)
+        
+    
+ 
+    
+
+    
+
