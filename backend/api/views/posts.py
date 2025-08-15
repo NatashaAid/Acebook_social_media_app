@@ -114,33 +114,7 @@ def single_post(request, post_id):
 
             return JsonResponse({'error': 'Post not found'}, status=404)
         
-    
-# @token_required
-# @csrf_exempt
-# def get_all_comments(request, post_id):
-    
-#     if request.method == 'GET':
 
-#         posts = Post.objects.all().order_by('-published_date')
-#         # comments = Comment.objects.all().order_by('-created_at')
-#         comments = Comment.objects.filter(post__id=post_id).order_by('-created_at')
-
-#         comments_list = []
-#         for comment in comments:
-#             comment_dict = model_to_dict(comment)
-#             comment_dict['likes_count'] = comment.likes.count()
-#             comment_dict['liked_by_user_ids'] = list(comment.likes.values_list('id', flat=True))
-#             comments_list.append(comment_dict)
-        
-#         user_id = request.user_id
-#         token = generate_token(user_id)
-
-#         return JsonResponse({'comments': comments_list, 'token': token})
-    
-
-#     else:
-#         return JsonResponse({'error': 'Post not found'}, status=404)
-    
 
 @token_required
 @csrf_exempt
