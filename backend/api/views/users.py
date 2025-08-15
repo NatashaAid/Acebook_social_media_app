@@ -27,3 +27,30 @@ def create_user(request):
         return JsonResponse({'user': model_to_dict(user)}, status=200)
     except KeyError as e:
         return JsonResponse({'error': "Email and password are required"}, status=400)
+    
+
+@csrf_exempt
+def signup_user(request):
+    """
+    Signup endpoint
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    data = json.loads(request.body)
+    try:
+        if not data.get('first_name') or not data.get('last_name') or not data.get('email') or not data.get('password'):
+            return JsonResponse({'error': 'All fields are required'}, status=400)
+
+        if User.objects.filter(email=data['email']).exists():
+            return JsonResponse({'error': 'An user with this email already exists. Please try logging in'}, status=400)
+    
+        user = User.objects.create(
+            first_name=data['first_name'],
+            last_name=data['last_name'],
+            email=data['email'],
+            password=data['password']
+        )
+        return JsonResponse({'user': model_to_dict(user, fields=['first_name', 'last_name', 'email'])}, status=200)
+    except KeyError:
+        return JsonResponse({'error': "All fields are required"}, status=400)
