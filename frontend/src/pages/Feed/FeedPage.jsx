@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import Post from "../../components/Post";
 import LogoutButton from "../../components/LogoutButton";
+import PostCard from "../../components/PostCard";
+import "./FeedPage.css";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
@@ -25,21 +27,22 @@ export function FeedPage() {
     }
   }, [navigate]);
 
-  const token = localStorage.getItem("token");
-  if (!token) {
-    navigate("/login");
-    return;
-  }
+  // const token = localStorage.getItem("token");
+  // if (!token) {
+  //   navigate("/login");
+  //   return;
+  // }
 
   return (
     <>
       <h2>Posts</h2>
+      <PostCard />
       <div className="feed" role="feed">
         {posts.map((post) => (
           <Post post={post} key={post._id} />
         ))}
       </div>
-      <LogoutButton />
+      {/* <LogoutButton /> */}
     </>
   );
 }
