@@ -17,7 +17,7 @@ export async function login(email, password, firstName, lastName) {
     body: JSON.stringify(payload),
   };
 
-  const response = await fetch(`${BACKEND_URL}/tokens`, requestOptions);
+  const response = await fetch(`${BACKEND_URL}/login`, requestOptions);
 
   // docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201
   if (response.status === 201) {
@@ -46,7 +46,7 @@ export async function signup(email, password, firstName, lastName) {
     body: JSON.stringify(payload),
   };
 
-  let response = await fetch(`${BACKEND_URL}/users`, requestOptions);
+  let response = await fetch(`${BACKEND_URL}/signup`, requestOptions);
 
   // docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201
   if (response.status === 201) {

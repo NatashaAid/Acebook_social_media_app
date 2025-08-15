@@ -5,7 +5,7 @@ import { getPosts } from "../../services/posts";
 import Post from "../../components/Post";
 // import LogoutButton from "../../components/LogoutButton";
 // import PostCard from "../../components/PostCard";
-import "./FeedPage.css";
+// import "./FeedPage.css";
 import PostList from "../../components/PostList";
 import profileIcon from "../../assets/profileIcon.jpg";
 
