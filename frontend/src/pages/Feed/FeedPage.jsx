@@ -27,11 +27,11 @@ export function FeedPage() {
     }
   }, [navigate]);
 
-  // const token = localStorage.getItem("token");
-  // if (!token) {
-  //   navigate("/login");
-  //   return;
-  // }
+  const token = localStorage.getItem("token");
+  if (!token) {
+    navigate("/login");
+    return;
+  }
 
   return (
     <>
