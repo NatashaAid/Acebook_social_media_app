@@ -166,7 +166,7 @@ def test_unlike_post_success():
 
 
 @pytest.mark.django_db
-def test_like_post_not_found():
+def test_like_post_post_not_found():
     client = Client()
     user = User.objects.create(
         first_name="Test",
