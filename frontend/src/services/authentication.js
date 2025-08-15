@@ -30,10 +30,12 @@ export async function login(email, password, firstName, lastName) {
   }
 }
 
-export async function signup(email, password) {
+export async function signup(email, password, firstName, lastName) {
   const payload = {
     email: email,
     password: password,
+    first_name: firstName,
+    last_name: lastName
   };
 
   const requestOptions = {
