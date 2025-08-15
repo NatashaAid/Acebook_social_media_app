@@ -17,7 +17,8 @@ def test_post_model_str():
         text="Test post content",
         img_url="http://example.com/image.jpg"
     )
-    assert str(post) == 'Post 1 by John'
+    # assert str(post) == 'Post 1 by John'
+    assert str(post) == f'Post {post.id} by John'
 
 @pytest.mark.django_db
 def test_post_model_required_fields():

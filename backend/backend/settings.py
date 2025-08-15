@@ -94,8 +94,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
 
-        'NAME': DATABASE_NAME,  # <- make sure this matches your db
-        'USER': DATABASE_USER,
+        'NAME': 'acebook_django',  # <- make sure this matches your db
+        'USER': 'ken.lumumba',
 
         'PASSWORD': '',
         'HOST': 'localhost',

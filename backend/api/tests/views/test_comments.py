@@ -1,0 +1,80 @@
+import pytest
+from django.test import Client
+from api.views.posts import posts
+from api.models.user import User
+from api.models.comment import Comment
+
+from api.lib.token import generate_token
+from api.models.post import Post
+
+def generate_token_test(user_id):
+    return generate_token(user_id)
+
+@pytest.mark.django_db
+def test_get_all_comments():
+    client = Client()
+
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+
+    token = generate_token_test(user.id)
+
+    post = Post.objects.create(user=user, text="my first post")
+    comment1 = Comment.objects.create(post=post, user=user, text="my first comment")
+    comment2 = Comment.objects.create(post=post, user=user, text="my second comment")
+
+    other_post = Post.objects.create(user=user, text="different post")
+    comment3 = Comment.objects.create(post=other_post, user=user, text="comment on different post")
+
+    response = client.get(f'/api/posts/{post.id}/comments', HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    print("Response:", response.json())
+
+
+    assert response.status_code == 200
+    # check the number of comments from specific post is correct
+    assert len(response.json()['comments']) == 2
+
+
+@pytest.mark.django_db
+def test_get_comments_empty_post():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    
+    token = generate_token_test(user.id)
+    
+    empty_post = Post.objects.create(user=user, text="post with no comments")
+    
+    response = client.get(f'/api/posts/{empty_post.id}/comments', HTTP_AUTHORIZATION=f'Bearer {token}')
+    
+    assert response.status_code == 200
+    assert len(response.json()['comments']) == 0
+
+@pytest.mark.django_db
+def test_get_comments_invalid_post_id():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    
+    token = generate_token_test(user.id)
+
+    response = client.get(f'/api/posts/999/comments', HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    print("Response:", response.json())
+
+    assert response.status_code == 404
+    assert response.json().get('error') == 'Post not found'
+
