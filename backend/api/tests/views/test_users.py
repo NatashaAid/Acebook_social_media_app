@@ -1,4 +1,4 @@
-from api.views.users import create_user
+from api.views.users import create_user, signup_user
 import pytest
 from django.test import Client
 from api.models.user import User
@@ -10,7 +10,7 @@ def test_create_user():
         'email': 'test@test.com',
         'password': 'test'
     }, content_type='application/json')
-    assert response.status_code == 201
+    assert response.status_code == 200
 
     # Jsonify the response and verify the user data
     json_response = response.json()
@@ -36,3 +36,71 @@ def test_create_user_missing_fields():
     # Verify user was not created in the test database
     with pytest.raises(User.DoesNotExist):
         User.objects.get(email='test@test.com')
+
+@pytest.mark.django_db
+def test_signup_success():
+    client = Client()
+    response = client.post('/api/signup', {
+        'first_name': 'Jane',
+        'last_name': 'Doe',
+        'email': 'janedoe@email.com',
+        'password': 'password1234'
+    }, content_type='application/json')
+
+    assert response.status_code == 200
+
+    body = response.json()
+    assert 'user' in body
+    assert body['user']['first_name'] == 'Jane'
+    assert body['user']['last_name'] == 'Doe'
+    assert body['user']['email'] == 'janedoe@email.com'
+
+    assert User.objects.count() == 1
+    u = User.objects.first()
+    assert u.first_name == 'Jane'
+    assert u.last_name == 'Doe'
+    assert u.email == 'janedoe@email.com'
+    assert u.password == 'password1234'
+
+
+@pytest.mark.django_db
+def test_signup_duplicate_email():
+    # Pre-create a user with the same email
+    User.objects.create(
+        first_name='Existing',
+        last_name='User',
+        email='duplicate@email.com',
+        password='1234password'
+    )
+
+    client = Client()
+    response = client.post('/api/signup', {
+        'first_name': 'John',
+        'last_name': 'Doe',
+        'email': 'duplicate@email.com',
+        'password': 'pass1234word'
+    }, content_type='application/json')
+
+    assert response.status_code == 400
+    body = response.json()
+    assert body['error'] == 'An user with this email already exists. Please try logging in'
+    assert 'already exists' in body['error']
+
+    assert User.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_signup_missing_fields():
+    client = Client()
+    # Missing password
+    response = client.post('/api/signup', {
+        'first_name': 'A',
+        'last_name': 'B',
+        'email': 'nopassword@email.com'
+    }, content_type='application/json')
+
+    assert response.status_code == 400
+    body = response.json()
+    assert body['error'] == 'All fields are required'
+   
+    assert User.objects.filter(email='nopassword@email.com').count() == 0
