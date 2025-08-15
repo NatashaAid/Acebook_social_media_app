@@ -19,14 +19,13 @@ export function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     if (!validateEmail(email)){
       setMessage("Please enter a valid email address")
       setMessageColor("#ff4d4d");
       return;
     }
 
-    if(!password){
+    else if(!password){
       setMessage("Please enter your password")
       setMessageColor("#ff4d4d");
       return;
@@ -46,7 +45,7 @@ export function LoginPage() {
       navigate("/posts");
     } catch (err) {
       console.error(err);
-      setMessage(err.message|| "login failed");
+      setMessage("Login failed");
       setMessageColor("#ff4d4d");
       navigate("/login");
     }
@@ -54,6 +53,16 @@ export function LoginPage() {
 
   function handleEmailChange(event) {
     setEmail(event.target.value);
+      if (!validateEmail(email)){
+      setMessage("Please enter a valid email address")
+      setMessageColor("#ff4d4d");
+      return;
+    }
+    else{
+      setMessage("")
+      setMessageColor("");
+      return;
+    }
   }
 
   function handlePasswordChange(event) {
