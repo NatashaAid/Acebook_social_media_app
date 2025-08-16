@@ -22,6 +22,14 @@ def posts(request):
         post_list = []
         for post in posts:
             post_dict = model_to_dict(post)
+            post_dict['user'] = {
+            'id': post.user.id,
+            'first_name': post.user.first_name,
+            'last_name': post.user.last_name,
+            'email': post.user.email,
+            
+        }
+            post_dict['published_date'] = post.published_date
             post_dict['likes_count'] = post.likes.count()
             post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
             post_list.append(post_dict)
@@ -104,8 +112,9 @@ def single_post(request, post_id):
             'likes_count': post.likes.count(),
             'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
         }
-
-        return JsonResponse({'post': post_data}, status=200)
+        user_id = request.user_id
+        token = generate_token(user_id)
+        return JsonResponse({'post': post_data, 'token': token}, status=200)
 
     except Post.DoesNotExist:
         return JsonResponse({'error': 'Post not found'}, status=404)

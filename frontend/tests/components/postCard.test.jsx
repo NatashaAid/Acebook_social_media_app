@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import PostCard from "../../src/components/PostCard";
 import profileIcon from "../../src/assets/profileIcon.jpg";
+import { BrowserRouter } from "react-router-dom";
 
 describe("PostCard Component", () => {
   test("should render the post card component with all post information", () => {
@@ -18,7 +19,12 @@ describe("PostCard Component", () => {
       liked_by_user_ids: [7, 12, 19],
     };
 
-    render(<PostCard post={post} />);
+    render(
+      <BrowserRouter>
+        <PostCard post={post} />
+      </BrowserRouter>
+    );
+
     const name = screen.getByText("Alice Smith");
     expect(name).toBeInTheDocument();
     const text = screen.getByText(

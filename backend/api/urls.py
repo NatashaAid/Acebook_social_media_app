@@ -13,6 +13,7 @@ urlpatterns = [
     path('login', create_token),
     path('protected', protected_endpoint),
     path('posts/<int:post_id>', single_post),
-    path('posts/<int:post_id>/comments', get_all_comments)
+    path('posts/<int:post_id>/comments', get_all_comments),
     path('posts/<int:post_id>/like', like_unlike_post)
 
+]

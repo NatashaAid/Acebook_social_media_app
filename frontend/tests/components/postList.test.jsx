@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import profileIcon from "../../src/assets/profileIcon.jpg";
 import PostList from "../../src/components/PostList";
+import { BrowserRouter } from "react-router-dom";
 
 describe("Render a list of postCards in the postList component", () => {
   test("should show all posts", () => {
     //
 
-    const allPosts = [
+    const posts = [
       {
         id: 1,
         user: {
@@ -35,7 +36,11 @@ describe("Render a list of postCards in the postList component", () => {
       },
     ];
 
-    const { container } = render(<PostList allPosts={allPosts} />);
+    const { container } = render(
+      <BrowserRouter>
+        <PostList posts={posts} />
+      </BrowserRouter>
+    );
     const listItems = container.querySelectorAll("li");
     expect(listItems.length).toBe(2);
     expect(screen.getByText("Alice Smith")).toBeInTheDocument();

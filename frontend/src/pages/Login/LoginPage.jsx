@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 
 import { login } from "../../services/authentication";
 
-import "./LoginPage.css"
+import "./LoginPage.css";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage]=useState("")
-  const[messageColor, setMessageColor]=useState("")
+  const [message, setMessage] = useState("");
+  const [messageColor, setMessageColor] = useState("");
   const navigate = useNavigate();
 
   function validateEmail(email) {
@@ -19,24 +19,21 @@ export function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!validateEmail(email)){
-      setMessage("Please enter a valid email address")
+    if (!validateEmail(email)) {
+      setMessage("Please enter a valid email address");
       setMessageColor("#ff4d4d");
       return;
-    }
-
-    else if(!password){
-      setMessage("Please enter your password")
+    } else if (!password) {
+      setMessage("Please enter your password");
       setMessageColor("#ff4d4d");
       return;
-    }
-    else{
-      setMessage("")
-      setMessageColor("")
+    } else {
+      setMessage("");
+      setMessageColor("");
     }
     try {
       const token = await login(email, password);
-      if(!token){
+      if (!token) {
         setMessage("Invalid email or password");
         setMessageColor("#ff4d4d");
         return;
@@ -44,29 +41,43 @@ export function LoginPage() {
       localStorage.setItem("token", token);
       navigate("/posts");
     } catch (err) {
+      console.log(err);
+
       console.error(err);
-      setMessage("Login failed");
+      // Handle specific error messages from the backend
+      if (
+        err.message.includes("Wrong Password") ||
+        err.message.includes("Invalid")
+      ) {
+        setMessage("Invalid email or password");
+      } else if (err.message.includes("User not found")) {
+        setMessage("Invalid email or password"); // Don't reveal if user exists
+      } else {
+        setMessage("Login failed"); // Generic fallback
+      }
+
       setMessageColor("#ff4d4d");
-      navigate("/login");
     }
   }
 
   function handleEmailChange(event) {
     setEmail(event.target.value);
-      if (!validateEmail(email)){
-      setMessage("Please enter a valid email address")
-      setMessageColor("#ff4d4d");
-      return;
-    }
-    else{
-      setMessage("")
-      setMessageColor("");
-      return;
-    }
   }
 
   function handlePasswordChange(event) {
     setPassword(event.target.value);
+  }
+
+  function inputValidation() {
+    if (!validateEmail(email)) {
+      setMessage("Please enter a valid email address");
+      setMessageColor("#ff4d4d");
+      return;
+    } else {
+      setMessage("");
+      setMessageColor("");
+      return;
+    }
   }
 
   return (
@@ -79,6 +90,7 @@ export function LoginPage() {
           type="email"
           value={email}
           onChange={handleEmailChange}
+          onBlur={inputValidation}
         />
         <label htmlFor="password">Password:</label>
         <input
@@ -87,10 +99,19 @@ export function LoginPage() {
           value={password}
           onChange={handlePasswordChange}
         />
-        <p id ="message" style={{backgroundColor:messageColor, padding: "5px"}}>{message}</p>
+        <p
+          id="message"
+          style={{ backgroundColor: messageColor, padding: "5px" }}
+        >
+          {message}
+        </p>
         <input role="submit-button" id="submit" type="submit" value="Submit" />
       </form>
-      <button type="button" onClick={() => navigate("/signup")} className="toggle-button">
+      <button
+        type="button"
+        onClick={() => navigate("/signup")}
+        className="toggle-button"
+      >
         Dont have an account? Sign up
       </button>
     </div>

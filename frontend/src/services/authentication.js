@@ -1,12 +1,11 @@
 // docs: https://vitejs.dev/guide/env-and-mode.html
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
-export async function login(email, password, firstName, lastName) {
+export async function login(email, password) {
+  //
   const payload = {
     email: email,
     password: password,
-    first_name: firstName,
-    last_name: lastName
   };
 
   const requestOptions = {
@@ -20,9 +19,13 @@ export async function login(email, password, firstName, lastName) {
   const response = await fetch(`${BACKEND_URL}/login`, requestOptions);
 
   // docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201
-  if (response.status === 201) {
+  if (response.status === 200) {
     let data = await response.json();
     return data.token;
+  } else if (response.status === 401 || response.status === 403) {
+    throw new Error("Invalid email or password");
+  } else if (response.status === 404) {
+    throw new Error("User not found");
   } else {
     throw new Error(
       `Received status ${response.status} when logging in. Expected 201`
@@ -35,7 +38,7 @@ export async function signup(email, password, firstName, lastName) {
     email: email,
     password: password,
     first_name: firstName,
-    last_name: lastName
+    last_name: lastName,
   };
 
   const requestOptions = {

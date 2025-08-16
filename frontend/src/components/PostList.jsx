@@ -1,9 +1,9 @@
 import PostCard from "./PostCard";
 
-const PostList = ({ allPosts }) => {
+const PostList = ({ posts }) => {
   return (
     <ul>
-      {allPosts.map((post) => (
+      {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
     </ul>
