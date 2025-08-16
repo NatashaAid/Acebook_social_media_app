@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
+import profileIcon from "../../src/assets/profileIcon.jpg";
 
 import { FeedPage } from "../../src/pages/Feed/FeedPage";
 import { getPosts } from "../../src/services/posts";
@@ -26,14 +27,35 @@ describe("Feed Page", () => {
   test("It displays posts from the backend", async () => {
     window.localStorage.setItem("token", "testToken");
 
-    const mockPosts = [{ _id: "12345", message: "Test Post 1" }];
+    const posts = [
+      {
+        id: 1,
+        user: {
+          id: 42,
+          first_name: "Alice",
+          last_name: "Smith",
+        },
+        text: "Excited to share my latest update, how is everyone doing today!",
+        img_url: profileIcon,
+        published_date: "2025-08-14T15:30:00+00:00",
+        likes_count: 3,
+        liked_by_user_ids: [7, 12, 19],
+      },
+    ];
 
-    getPosts.mockResolvedValue({ posts: mockPosts, token: "newToken" });
+    getPosts.mockResolvedValue({
+      posts: posts,
+      token: "newToken",
+    });
 
     render(<FeedPage />);
 
-    const post = await screen.findByRole("article");
-    expect(post.textContent).toEqual("Test Post 1");
+    const post = await screen.findByText(
+      "Excited to share my latest update, how is everyone doing today!"
+    );
+    expect(post.textContent).toEqual(
+      "Excited to share my latest update, how is everyone doing today!"
+    );
   });
 
   test("It navigates to login if no token is present", async () => {

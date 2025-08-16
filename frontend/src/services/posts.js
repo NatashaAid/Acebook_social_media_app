@@ -1,5 +1,4 @@
 // docs: https://vitejs.dev/guide/env-and-mode.html
-import profileIcon from "../../src/assets/profileIcon.jpg"
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 export async function getPosts(token) {
@@ -20,12 +19,12 @@ export async function getPosts(token) {
   return data;
 }
 
-
 export async function getSinglePost(postId, token) {
   //handles invalid err requests
   if (!/^\d+$/.test(postId)) {
-  throw new Error(`Invalid post ID: ${postId}`);
+    throw new Error(`Invalid post ID: ${postId}`);
   }
+
   const requestOptions = {
     method: "GET",
     headers: {
@@ -33,9 +32,15 @@ export async function getSinglePost(postId, token) {
     },
   };
 
-  const response = await fetch(`${BACKEND_URL}/posts/${postId}`, requestOptions);
+  const response = await fetch(
+    `${BACKEND_URL}/posts/${postId}`,
+    requestOptions
+  );
+  console.log(response.status);
 
   if (response.status === 401 || response.status === 403) {
+    console.log(response);
+
     throw new Error("Unauthorized — please log in again.");
   }
 
@@ -43,7 +48,11 @@ export async function getSinglePost(postId, token) {
     throw new Error(`Post with ID ${postId} not found`);
   }
 
+  // Add this to handle other non-200 status codes
+  if (response.status !== 200) {
+    throw new Error(`Failed to fetch post: ${response.status}`);
+  }
+
   const data = await response.json();
   return data;
 }
-

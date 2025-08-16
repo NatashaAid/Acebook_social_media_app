@@ -15,7 +15,7 @@ describe("authentication service", () => {
       const testPassword = "12345678";
 
       fetch.mockResponseOnce(JSON.stringify({ token: "testToken" }), {
-        status: 201,
+        status: 200,
       });
 
       await login(testEmail, testPassword);
@@ -25,7 +25,7 @@ describe("authentication service", () => {
       const url = fetchArguments[0];
       const options = fetchArguments[1];
 
-      expect(url).toEqual(`${BACKEND_URL}/tokens`);
+      expect(url).toEqual(`${BACKEND_URL}/login`);
       expect(options.method).toEqual("POST");
       expect(options.body).toEqual(
         JSON.stringify({ email: testEmail, password: testPassword })
@@ -38,14 +38,14 @@ describe("authentication service", () => {
       const testPassword = "12345678";
 
       fetch.mockResponseOnce(JSON.stringify({ token: "testToken" }), {
-        status: 201,
+        status: 200,
       });
 
       const token = await login(testEmail, testPassword);
       expect(token).toEqual("testToken");
     });
 
-    test("throws an error if the request failed", async () => {
+    test("throws an error if the request failed due to incorrect details", async () => {
       const testEmail = "test@testEmail.com";
       const testPassword = "12345678";
 
@@ -56,9 +56,7 @@ describe("authentication service", () => {
       try {
         await login(testEmail, testPassword);
       } catch (err) {
-        expect(err.message).toEqual(
-          "Received status 403 when logging in. Expected 201"
-        );
+        expect(err.message).toEqual("Invalid email or password");
       }
     });
   });
@@ -79,7 +77,7 @@ describe("authentication service", () => {
       const url = fetchArguments[0];
       const options = fetchArguments[1];
 
-      expect(url).toEqual(`${BACKEND_URL}/users`);
+      expect(url).toEqual(`${BACKEND_URL}/signup`);
       expect(options.method).toEqual("POST");
       expect(options.body).toEqual(
         JSON.stringify({ email: testEmail, password: testPassword })

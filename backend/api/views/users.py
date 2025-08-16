@@ -51,6 +51,6 @@ def signup_user(request):
             email=data['email'],
             password=data['password']
         )
-        return JsonResponse({'user': model_to_dict(user, fields=['first_name', 'last_name', 'email'])}, status=200)
+        return JsonResponse({'user': model_to_dict(user, fields=['first_name', 'last_name', 'email'])}, status=201)
     except KeyError:
         return JsonResponse({'error': "All fields are required"}, status=400)

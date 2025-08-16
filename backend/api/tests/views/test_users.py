@@ -47,7 +47,7 @@ def test_signup_success():
         'password': 'password1234'
     }, content_type='application/json')
 
-    assert response.status_code == 200
+    assert response.status_code == 201
 
     body = response.json()
     assert 'user' in body

@@ -1,6 +1,5 @@
 import pytest
 from django.test import Client
-from api.views.posts import posts
 from api.models.user import User
 from api.models.comment import Comment
 
