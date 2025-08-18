@@ -16,8 +16,20 @@ def posts(request):
     
     if request.method == 'GET':
 
+        user_id = request.GET.get("user_id")
+        user = None
 
-        posts = Post.objects.all().order_by('-published_date')
+        if user_id == "me":
+            try:
+                user = User.objects.get(id=request.user_id)
+                posts = Post.objects.filter(user_id=user.id).order_by("-published_date")
+            except User.DoesNotExist:
+                return JsonResponse({'error': 'User not found.'}, status=404)
+        else:
+            posts = Post.objects.all().order_by('-published_date')
+        
+
+ 
 
         post_list = []
         for post in posts:

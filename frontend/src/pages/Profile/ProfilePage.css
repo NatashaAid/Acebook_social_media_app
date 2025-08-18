@@ -1,0 +1,9 @@
+.custom-border-bottom {
+  border-bottom: 2px solid #e5e7eb;
+  transition: border-bottom 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 6px rgba(123, 63, 191, 0.1);
+}
+
+.custom-border-bottom:hover {
+  box-shadow: 0 4px 6px rgba(126, 0, 222, 0.2);
+}
