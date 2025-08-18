@@ -1,17 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { SinglePostPage } from "../../src/pages/SinglePost/SinglePostPage";
+import { SinglePostPage } from "../../src/pages/SinglePost/SinglePost";
 import { getSinglePost } from "../../src/services/posts";
 import * as router from "react-router-dom"; // for mocking useNavigate and useParams
 
-vi.mock("react-router-dom",()=>{
-    return{
-        useNavigate: ()=>navigateMock,
-        useParams: ()=>({postId:"1"})
-    }
-})
-
+vi.mock("react-router-dom", () => {
+  return {
+    useNavigate: () => navigateMock,
+    useParams: () => ({ postId: "1" }),
+  };
+});
 
 const navigateMock = vi.fn();
 
@@ -19,8 +18,6 @@ const navigateMock = vi.fn();
 vi.mock("../../src/services/posts", () => ({
   getSinglePost: vi.fn(),
 }));
-
-
 
 // Clear localStorage before each test
 beforeEach(() => {
@@ -39,14 +36,16 @@ describe("SinglePostPage", () => {
     liked_by_user_ids: [7, 12, 19],
   };
 
-test("displays the post from backend", async () => {
+  test("displays the post from backend", async () => {
     window.localStorage.setItem("token", "testToken");
     getSinglePost.mockResolvedValue({ post: mockPost, token: "newToken" });
 
     render(<SinglePostPage />);
 
     // Check that post text is rendered
-    const postText = await screen.findByText(/Excited to share my latest update!/i);
+    const postText = await screen.findByText(
+      /Excited to share my latest update!/i
+    );
     expect(postText).toBeInTheDocument();
 
     // Check author name
@@ -54,19 +53,18 @@ test("displays the post from backend", async () => {
 
     // Check likes count
     expect(screen.getByText(/3 Likes/i)).toBeInTheDocument();
-});
+  });
 
-test("navigates to login if no token is present", () => {
+  test("navigates to login if no token is present", () => {
     render(<SinglePostPage />);
     expect(navigateMock).toHaveBeenCalledWith("/login");
-});
-test("calls getSinglePost with postId and token", async () => {
-window.localStorage.setItem("token", "testToken");
-getSinglePost.mockResolvedValue({ post: mockPost, token: "newToken" });
+  });
+  test("calls getSinglePost with postId and token", async () => {
+    window.localStorage.setItem("token", "testToken");
+    getSinglePost.mockResolvedValue({ post: mockPost, token: "newToken" });
 
-render(<SinglePostPage />);
+    render(<SinglePostPage />);
 
-expect(getSinglePost).toHaveBeenCalledWith("1", "testToken");
-});
-
+    expect(getSinglePost).toHaveBeenCalledWith("1", "testToken");
+  });
 });
