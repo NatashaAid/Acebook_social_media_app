@@ -1,6 +1,6 @@
 import createFetchMock from "vitest-fetch-mock";
 import { describe, expect, vi } from "vitest";
-
+import { likePost, unlikePost } from "../../src/services/posts";
 import { getPosts } from "../../src/services/posts";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
@@ -38,6 +38,38 @@ describe("posts service", () => {
       } catch (err) {
         expect(err.message).toEqual("Unable to fetch posts");
       }
+    });
+  });
+
+  describe("likePost", () => {
+    test("sends post request and returns the like count", async () => {
+      fetch.mockResponseOnce(JSON.stringify({ like_count: 5 }), {status: 200,});
+      const result = await likePost(1, "testToken");
+      const fetchArguments = fetch.mock.lastCall;
+      const url = fetchArguments[0];
+      const options = fetchArguments[1];
+
+      expect(url).toEqual(`${BACKEND_URL}/posts/1/like`);
+      expect(options.method).toEqual("POST");
+      expect(options.headers["Authorization"]).toEqual("Bearer testToken");
+
+      expect(result).toBe(5);
+    });
+  });
+
+  describe("unlikePost", () => {
+    test("sends delete request and returns the like count", async () => {
+      fetch.mockResponseOnce(JSON.stringify({ like_count: 2 }), {status: 200,});
+      const result = await unlikePost(1, "testToken");
+      const fetchArguments = fetch.mock.lastCall;
+      const url = fetchArguments[0];
+      const options = fetchArguments[1];
+
+      expect(url).toEqual(`${BACKEND_URL}/posts/1/like`);
+      expect(options.method).toEqual("DELETE");
+      expect(options.headers["Authorization"]).toEqual("Bearer testToken");
+
+      expect(result).toBe(2);
     });
   });
 });
