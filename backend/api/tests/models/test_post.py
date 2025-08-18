@@ -15,7 +15,7 @@ def test_post_model_str():
     post = Post.objects.create(
         user=user,
         text="Test post content",
-        img_url="http://example.com/image.jpg"
+        image_url="http://example.com/image.jpg"
     )
     # assert str(post) == 'Post 1 by John' # too specific so failing the test when number increases, changed to test the format instead
     assert str(post) == f'Post {post.id} by John'
@@ -34,7 +34,7 @@ def test_post_model_required_fields():
         post = Post.objects.create(
         user=user,
         text=None,  # This should raise an exception
-        img_url="http://example.com/image.jpg"
+        image_url="http://example.com/image.jpg"
     )
 
 
@@ -52,12 +52,12 @@ def test_post_model():
     post = Post.objects.create(
         user=user,
         text="Test post content",
-        img_url="http://example.com/image.jpg"
+        image_url="http://example.com/image.jpg"
     )
 
     assert post.id is not None
     assert post.text == "Test post content"
     assert post.user == user
-    assert post.img_url == "http://example.com/image.jpg"
+    assert post.image_url == "http://example.com/image.jpg"
     assert post.published_date is not None
     assert post.likes.count() == 0

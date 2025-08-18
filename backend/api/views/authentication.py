@@ -5,7 +5,7 @@ import json
 
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
-
+from django.forms.models import model_to_dict
 from ..models.user import User
 from ..lib.token import generate_token, token_required
 
@@ -29,8 +29,10 @@ def create_token(request):
             return JsonResponse({'error': 'Invalid credentials'}, status=401)
         
         token = generate_token(user.id)
+
+        user_dict = model_to_dict(user)
         
-        return JsonResponse({'token': token}, status=200)
+        return JsonResponse({'user': user_dict, 'token': token}, status=200)
         
     except (KeyError, json.JSONDecodeError) as e:
         return JsonResponse({'error': f'Invalid input. {e}'}, status=400)

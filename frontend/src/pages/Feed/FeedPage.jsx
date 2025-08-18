@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
+import CreatePost from "../../components/CreatePost";
+import "./FeedPage.css";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
@@ -36,6 +38,8 @@ export function FeedPage() {
     fetchPosts();
   }, [navigate]);
 
+  console.log(posts);
+
   const token = localStorage.getItem("token");
   if (!token) {
     navigate("/login");
@@ -45,12 +49,13 @@ export function FeedPage() {
       return <h1>Loading.....</h1>
     }
   return (
-    <>
+    <div>
+      <CreatePost setPosts={setPosts} />
       {Array.isArray(posts) && posts.length > 0 ? (
         <PostList posts={posts} />
       ) : (
         <h1>No Posts</h1>
       )}
-    </>
+    </div>
   );
 }

@@ -41,7 +41,9 @@ describe("authentication service", () => {
         status: 200,
       });
 
-      const token = await login(testEmail, testPassword);
+      const res = await login(testEmail, testPassword);
+      const token = res.token;
+
       expect(token).toEqual("testToken");
     });
 

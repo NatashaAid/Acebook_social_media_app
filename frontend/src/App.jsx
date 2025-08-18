@@ -28,14 +28,15 @@ const router = createBrowserRouter([
     element: <FeedPage />,
   },
   {
-    path: 'posts/:postId',
-    element:<SinglePostPage />
-  }
+    path: "posts/:postId",
+    element: <SinglePostPage />,
+  },
 ]);
 
 function App() {
   return (
     <>
+      <header>Acebook</header>
       <RouterProvider router={router} />
     </>
   );

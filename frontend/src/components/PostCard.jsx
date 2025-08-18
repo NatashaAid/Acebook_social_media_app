@@ -1,20 +1,112 @@
 import { useNavigate } from "react-router-dom";
+import profileIcon from "../assets/profileIcon.jpg";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
   return (
+    // <li
+    //   key={post.id}
+    //   className="box is-flex"
+    //   style={{
+    //     maxWidth: "60rem",
+    //     width: "100%",
+    //     margin: "1rem auto",
+    //     marginBottom: "5rem",
+    //     padding: "1.5rem",
+    //     backgroundColor: "#ffffff",
+    //     borderRadius: "0px 0px 8px 8px",
+    //     border: "1px solid #c0c0c0",
+    //     borderTop: "0px",
+    //     borderRight: "0px",
+    //     borderLeft: "0px",
+    //     boxShadow: "0 7px 3px rgba(0, 0, 0, 0.1)",
+    //     color: "#333333",
+    //   }}
+    // >
+    //   {/* Profile Image */}
+    //   <div className="mr-4">
+    //     <figure className="image is-64x64">
+    //       <img
+    //         src={profileIcon}
+    //         alt="Profile"
+    //         className="is-rounded"
+    //         style={{
+    //           border: "2px solid #7B3FBF",
+    //           width: "4rem",
+    //           height: "4rem",
+    //         }}
+    //       />
+    //     </figure>
+    //   </div>
+
+    //   {/* Post Content */}
+    //   <div
+    //     className="is-flex is-flex-direction-column is-justify-content-start has-text-left"
+    //     style={{ flex: 1 }}
+    //   >
+    //     <div onClick={() => navigate(`/posts/${post.id}`)} className="mb-3">
+    //       {" "}
+    //       <p
+    //         className="has-text-weight-semibold mb-0 has-text-left p-0"
+    //         style={{ color: "#7B3FBF" }}
+    //       >
+    //         {post.user.first_name} {post.user.last_name}
+    //       </p>
+    //       <p
+    //         className="is-size-7 has-text-black mb-0 has-text-left p-0"
+    //         style={{ color: "#a0a0a0" }}
+    //       >
+    //         {new Date(post.published_date).toLocaleString()}
+    //       </p>
+    //       <p className="mb-1 has-text-black has-text-left p-0 ">{post.text}</p>
+    //       <p
+    //         className="is-size-7 mb-2 has-text-left p-0"
+    //         style={{ color: "#666666" }}
+    //       >
+    //         {post.likes_count} {post.likes_count === 1 ? "Like" : "Likes"}
+    //       </p>
+    //     </div>
+
+    //     <div className="buttons">
+    //       <button
+    //         className="button is-small"
+    //         style={{
+    //           backgroundColor: "#7B3FBF",
+    //           color: "#fff",
+    //           border: "none",
+    //         }}
+    //       >
+    //         Like
+    //       </button>
+    //       <button
+    //         className="button is-small"
+    //         style={{
+    //           backgroundColor: "#c0c0c0",
+    //           color: "#333",
+    //           border: "none",
+    //         }}
+    //       >
+    //         Comment
+    //       </button>
+    //     </div>
+    //   </div>
+    // </li>
     <li
       key={post.id}
       className="box is-flex"
       style={{
-        maxWidth: "40rem",
+        maxWidth: "60rem",
         width: "100%",
         margin: "1rem auto",
+        marginBottom: "5rem",
         padding: "1.5rem",
-        backgroundColor: "#ffffff",
-        borderRadius: "8px",
+        backgroundColor: "#fafafaff",
+        borderRadius: "0px 0px 8px 8px",
         border: "1px solid #c0c0c0",
-        boxShadow: "0 2px 5px rgba(0, 0, 0, 0.1)",
+        borderTop: "0px",
+        borderRight: "0px",
+        borderLeft: "0px",
+        boxShadow: "0 7px 3px rgba(0, 0, 0, 0.1)",
         color: "#333333",
       }}
     >
@@ -22,10 +114,14 @@ const PostCard = ({ post }) => {
       <div className="mr-4">
         <figure className="image is-64x64">
           <img
-            src={post.img_url}
+            src={profileIcon}
             alt="Profile"
             className="is-rounded"
-            style={{ border: "2px solid #7B3FBF" }}
+            style={{
+              border: "2px solid #7B3FBF",
+              width: "4rem",
+              height: "4rem",
+            }}
           />
         </figure>
       </div>
@@ -36,7 +132,6 @@ const PostCard = ({ post }) => {
         style={{ flex: 1 }}
       >
         <div onClick={() => navigate(`/posts/${post.id}`)} className="mb-3">
-          {" "}
           <p
             className="has-text-weight-semibold mb-0 has-text-left p-0"
             style={{ color: "#7B3FBF" }}
@@ -49,7 +144,27 @@ const PostCard = ({ post }) => {
           >
             {new Date(post.published_date).toLocaleString()}
           </p>
-          <p className="mb-1 has-text-black has-text-left p-0 ">{post.text}</p>
+          <p className="mb-3 has-text-black has-text-left p-0">{post.text}</p>
+
+          {/* Post Image */}
+          {post.image_url && (
+            <div className="mb-3">
+              <figure className="image">
+                <img
+                  src={post.image_url}
+                  alt="Post content"
+                  style={{
+                    borderRadius: "8px",
+                    maxHeight: "400px",
+                    width: "100%",
+                    objectFit: "cover",
+                    border: "1px solid #e0e0e0",
+                  }}
+                />
+              </figure>
+            </div>
+          )}
+
           <p
             className="is-size-7 mb-2 has-text-left p-0"
             style={{ color: "#666666" }}

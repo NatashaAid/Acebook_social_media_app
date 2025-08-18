@@ -32,13 +32,14 @@ export function LoginPage() {
       setMessageColor("");
     }
     try {
-      const token = await login(email, password);
-      if (!token) {
+      const data = await login(email, password);
+      if (!data) {
         setMessage("Invalid email or password");
         setMessageColor("#ff4d4d");
         return;
       }
-      localStorage.setItem("token", token);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/posts");
     } catch (err) {
       console.log(err);
