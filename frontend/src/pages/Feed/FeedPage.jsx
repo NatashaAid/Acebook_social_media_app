@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
-import CreatePost from "../../components/CreatePost";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
@@ -45,14 +44,8 @@ export function FeedPage() {
     return;
   }
 
-  const refreshPosts = async () => {
-    const data = await getPosts(token);
-    setPosts(data.posts);
-  };
-
   return (
     <>
-      <CreatePost token={token} onPostCreated={refreshPosts} />
       
       {Array.isArray(posts) && posts.length > 0 ? (
         <PostList posts={posts} />

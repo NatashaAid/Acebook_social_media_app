@@ -1,8 +1,23 @@
 import { useNavigate } from "react-router-dom";
 import LikeButton from "./LikeButton";
+import { useState } from "react";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
+  const [likes, setLikes] = useState(post.likes_count || 0);
+  const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
+
+  const handleLike = () => {
+    if (!liked) {
+      setLikes(likes + 1);
+      setLiked(true);
+    }
+    else {
+      setLikes(likes - 1);
+      setLiked(false);
+    }
+  };
+
   return (
     // <li
     //   key={post.id}
@@ -169,12 +184,12 @@ const PostCard = ({ post }) => {
             className="is-size-7 mb-2 has-text-left p-0"
             style={{ color: "#666666" }}
           >
-            {post.likes_count} {post.likes_count === 1 ? "Like" : "Likes"}
+            {likes} {likes === 1 ? "Like" : "Likes"}
           </p>
         </div>
 
         <div className="buttons">
-          <LikeButton/>
+          <LikeButton liked={liked} onLike={handleLike} />
           <button
             onClick={() => navigate(`/posts/${post.id}`)}
             className="button is-small"
