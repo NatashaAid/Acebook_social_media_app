@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import profileIcon from "../assets/profileIcon.jpg";
+import LikeButton from "./LikeButton";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
@@ -174,22 +174,13 @@ const PostCard = ({ post }) => {
         </div>
 
         <div className="buttons">
-          <button
-            className="button is-small"
-            style={{
-              backgroundColor: "#7B3FBF",
-              color: "#fff",
-              border: "none",
-            }}
-          >
-            Like
-          </button>
+          <LikeButton/>
           <button
             onClick={() => navigate(`/posts/${post.id}`)}
             className="button is-small"
             style={{
               backgroundColor: "#c0c0c0",
-              color: "#333",
+              color: "#3d3a3aff",
               border: "none",
             }}
           >

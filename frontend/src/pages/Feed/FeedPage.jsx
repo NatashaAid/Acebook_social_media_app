@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
 import CreatePost from "../../components/CreatePost";
-import "./FeedPage.css";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
@@ -45,12 +44,16 @@ export function FeedPage() {
     navigate("/login");
     return;
   }
-  if (loading){
-      return <h1>Loading.....</h1>
-    }
+
+  const refreshPosts = async () => {
+    const data = await getPosts(token);
+    setPosts(data.posts);
+  };
+
   return (
-    <div>
-      <CreatePost setPosts={setPosts} />
+    <>
+      <CreatePost token={token} onPostCreated={refreshPosts} />
+      
       {Array.isArray(posts) && posts.length > 0 ? (
         <PostList posts={posts} />
       ) : (

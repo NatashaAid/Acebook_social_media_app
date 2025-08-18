@@ -1,14 +1,13 @@
-// import PostCard from "./PostCard";
-// import PostList from "./PostList";
 import { useState } from "react";
 import "./LikeButton.css";
 import { BiSolidLike } from "react-icons/bi";
 
-const LikeButton = () => {
+const LikeButton = ({ likes, onLike}) => {
   const [liked, setLiked] = useState(false);
 
   const handleLike = () => {
     setLiked(!liked);
+    onLike();
   };
 
   return (
@@ -16,8 +15,8 @@ const LikeButton = () => {
       className={liked ? "like-button liked" : "like-button"}
       onClick={handleLike}
     >
-      <BiSolidLike />
-      {liked ? "Unlike" : "Like"}
+      <BiSolidLike className="like-icon" />
+      {liked ? "Unlike" : "Like"} {likes}
     </button>
   );
 };
