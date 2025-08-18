@@ -1,19 +1,22 @@
 import { useNavigate } from "react-router-dom";
 import LikeButton from "./LikeButton";
 import { useState } from "react";
+import { likePost, unlikePost } from "../services/posts";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
+  const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
   const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
 
-  const handleLike = () => {
-    if (!liked) {
-      setLikes(likes + 1);
+  const handleLike = async () => {
+     if (!liked) {
+      const newLikes = await likePost(post.id, token);
+      setLikes(newLikes);
       setLiked(true);
-    }
-    else {
-      setLikes(likes - 1);
+    } else {
+      const newLikes = await unlikePost(post.id, token);
+      setLikes(newLikes);
       setLiked(false);
     }
   };

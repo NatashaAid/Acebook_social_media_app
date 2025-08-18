@@ -58,30 +58,27 @@ export async function getSinglePost(postId, token) {
   return data;
 }
 
-export async function createPost(token, text, image) {
-  const formData = new FormData();
-  formData.append("text", text);
-  formData.append("image", image);
-
-  const response = await fetch(`${BACKEND_URL}/posts`, {
+export async function likePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
     method: "POST",
-    body: formData,
     headers: {
       Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
   });
+  const data = await response.json();
+  return data.like_count;
+  // 
+}
 
-  if (response.status === 201) {
-    let data = await response.json();
-    return data;
-  }
-  if (response.status === 401 || response.status === 403) {
-    console.log(response);
-
-    throw new Error("Unauthorized — please log in again.");
-  }
-
-  if (response.status === 500) {
-    throw new Error("Failed to create post — please try again.");
-  }
+export async function unlikePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
 }
