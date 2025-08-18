@@ -1,0 +1,46 @@
+.create-post-form {
+  margin-bottom: 1rem;
+  text-align: left;
+  width: 70%;
+  margin-left:50px ;
+}
+
+.upload-image-row {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.upload-image-button {
+  background: #7f3fffeb;
+  color: #fff;
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 1rem;
+  text-align:left;
+}
+
+.upload-image-button:hover {
+  background: #5014c7;
+}
+
+.selected-image {
+  margin-left: 0.5rem;
+  color: #333;
+}
+
+.create-post-button {
+  background: #ec0edd;
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 4px;
+  display: inline-block;
+  text-align: left;
+}
+
+.create-post-button:hover {
+  background: #b005a5;
+}
