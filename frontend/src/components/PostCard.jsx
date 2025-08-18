@@ -70,6 +70,7 @@ const PostCard = ({ post }) => {
             Like
           </button>
           <button
+            onClick={() => navigate(`/posts/${post.id}`)}
             className="button is-small"
             style={{
               backgroundColor: "#c0c0c0",

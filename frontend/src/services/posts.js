@@ -16,6 +16,7 @@ export async function getPosts(token) {
   }
 
   const data = await response.json();
+ 
   return data;
 }
 
@@ -36,7 +37,7 @@ export async function getSinglePost(postId, token) {
     `${BACKEND_URL}/posts/${postId}`,
     requestOptions
   );
-  console.log(response.status);
+  
 
   if (response.status === 401 || response.status === 403) {
     console.log(response);

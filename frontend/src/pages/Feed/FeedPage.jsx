@@ -5,7 +5,9 @@ import PostList from "../../components/PostList";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true)
   const navigate = useNavigate();
+
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -24,8 +26,12 @@ export function FeedPage() {
       } catch (err) {
         console.error(err);
         navigate("/login");
+      } finally{
+        setLoading(false)
       }
     };
+
+
 
     fetchPosts();
   }, [navigate]);
@@ -35,6 +41,9 @@ export function FeedPage() {
     navigate("/login");
     return;
   }
+  if (loading){
+      return <h1>Loading.....</h1>
+    }
   return (
     <>
       {Array.isArray(posts) && posts.length > 0 ? (
