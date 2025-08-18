@@ -68,7 +68,7 @@ export async function likePost(postId, token) {
   });
   const data = await response.json();
   return data.like_count;
-  // 
+  
 }
 
 export async function unlikePost(postId, token) {
