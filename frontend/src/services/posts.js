@@ -16,6 +16,8 @@ export async function getPosts(token) {
   }
 
   const data = await response.json();
+  console.log(data);
+
   return data;
 }
 
@@ -55,4 +57,32 @@ export async function getSinglePost(postId, token) {
 
   const data = await response.json();
   return data;
+}
+
+export async function createPost(token, text, image) {
+  const formData = new FormData();
+  formData.append("text", text);
+  formData.append("image", image);
+
+  const response = await fetch(`${BACKEND_URL}/posts`, {
+    method: "POST",
+    body: formData,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 201) {
+    let data = await response.json();
+    return data;
+  }
+  if (response.status === 401 || response.status === 403) {
+    console.log(response);
+
+    throw new Error("Unauthorized — please log in again.");
+  }
+
+  if (response.status === 500) {
+    throw new Error("Failed to create post — please try again.");
+  }
 }

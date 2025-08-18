@@ -31,8 +31,10 @@ def posts(request):
         }
             post_dict['published_date'] = post.published_date
             post_dict['likes_count'] = post.likes.count()
+            post_dict['image_url'] = post.image_url.url if post.image_url else None
             post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
             post_list.append(post_dict)
+        
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
@@ -40,8 +42,8 @@ def posts(request):
         return JsonResponse({'posts': post_list, 'token': token})
     
     elif request.method == 'POST':
+        import cloudinary.uploader
         try:
-            data = json.loads(request.body)
 
             try:
                 user = User.objects.get(id=request.user_id)
@@ -50,43 +52,77 @@ def posts(request):
             except User.DoesNotExist:
                 return JsonResponse({'error': 'User not found.'}, status=404)
 
-
             
-            post = Post.objects.create(
-                user=user,
-                text=data['text'],
-                img_url=data.get("img_url", None),
-
-    
-            )
 
 
-            post_data = {
-                'id': post.id,
-                'user': {
-                    'id': post.user.id,
-                    'first_name': post.user.first_name,
-                    'last_name': post.user.last_name,
-                },
-                'text': post.text,
-                'img_url': post.img_url if post.img_url else None,
-                'published_date': post.published_date.isoformat(),
-                'likes_count': post.likes.count(),
-                'liked_by_user_ids': list(post.likes.values_list('id', flat=True)),
-            }
+            text = request.POST.get('text')
+            image = request.FILES.get('image')
+
+            image_url = None
+
+            if image:
+                try:
+                    print("Uploading to Cloudinary...")
+                    upload_result = cloudinary.uploader.upload(image)
+                    image_url = upload_result['secure_url']
+                    print(f"Uploaded! URL: {image_url}")
+                except Exception as cloudinary_error:
+                    print(f"Cloudinary upload failed: {cloudinary_error}")
+                    return JsonResponse({'error': f'Image upload failed: {str(cloudinary_error)}'}, status=500)
+
+                        
 
 
-    
-            token = generate_token(user.id)
+            try:
+                print("Creating post in database...")
+                post = Post.objects.create(
+                    user=user,
+                    text=text,
+                    image_url=image_url if image_url else None,
+                )
+                print(f"Post created: {post.id}")
+            except Exception as db_error:
+                print(f"Database error: {db_error}")
+                return JsonResponse({'error': f'Database error: {str(db_error)}'}, status=500)
 
-            return JsonResponse({'post': post_data,'message': 'Post created', 'token': token}, status=201)
 
-        except (KeyError, json.JSONDecodeError) as e:
-            return JsonResponse({'error': f'Invalid input {e}'}, status=400)
+
+            try:
+                post_data = {
+                    'id': post.id,
+                    'user': {
+                        'id': post.user.id,
+                        'first_name': post.user.first_name,
+                        'last_name': post.user.last_name,
+                    },
+                    'text': post.text,
+                    'image_url': post.image_url if post.image_url else None,
+                    'published_date': post.published_date.isoformat(),
+                    'likes_count': post.likes.count(),
+                    'liked_by_user_ids': list(post.likes.values_list('id', flat=True)),
+                }
+
+                token = generate_token(user.id)
+                return JsonResponse({'post': post_data, 'message': 'Post created', 'token': token}, status=201)
+
+            except Exception as response_error:
+                print(f"Response preparation error: {response_error}")
+                return JsonResponse({'error': f'Response error: {str(response_error)}'}, status=500)
+            
+
+        except Exception as general_error:
+            # Catch ANY other error that wasn't caught above
+            print(f"=== UNHANDLED ERROR IN POST ===")
+            print(f"Error type: {type(general_error).__name__}")
+            print(f"Error message: {str(general_error)}")
+            
+            import traceback
+            traceback.print_exc()
+            
+            return JsonResponse({'error': f'Server error: {str(general_error)}'}, status=500)
     
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
-
 
 
 
@@ -107,7 +143,7 @@ def single_post(request, post_id):
                 'password': post.user.password
             },
             'text': post.text,
-            'img_url': post.img_url if post.img_url else None,
+            'img_url': post.image_url if post.image_url else None,
             'published_date': post.published_date,
             'likes_count': post.likes.count(),
             'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
