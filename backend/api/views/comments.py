@@ -11,7 +11,7 @@ from ..models.comment import Comment
 
 @token_required
 @csrf_exempt
-def get_all_comments(request, post_id):
+def comments(request, post_id):
     """Handles both GET( get all comments) and POST (create comment)"""
     if request.method =='GET':
         try:
@@ -38,8 +38,14 @@ def get_all_comments(request, post_id):
 
     elif request.method == 'POST':
         try:
-            data = json.loads(request.body)
+
+            if request.content_type =='application/json':
+                data = json.loads(request.body.decode('utf-8'))
+            else:
+                data =request.POST
+
             comment_text = data.get("text", "").strip()
+            
 
             if not comment_text:
                 return JsonResponse({'error': 'Comment cannot be empty'}, status=400)
