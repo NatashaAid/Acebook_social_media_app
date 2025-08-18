@@ -21,7 +21,9 @@ export async function login(email, password) {
   // docs: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201
   if (response.status === 200) {
     let data = await response.json();
-    return data.token;
+    console.log(data.user);
+
+    return data;
   } else if (response.status === 401 || response.status === 403) {
     throw new Error("Invalid email or password");
   } else if (response.status === 404) {

@@ -2,3 +2,18 @@
   margin: 0 auto;
   text-align: center;
 }
+
+header {
+  padding: 3rem;
+  background: linear-gradient(
+    135deg,
+    rgba(91, 33, 182, 0.8) 0%,
+    rgba(91, 33, 182, 0.8) 35%,
+    rgba(100, 116, 139, 0.8) 50%,
+    rgba(203, 213, 225, 0.6) 90%
+  );
+  color: white;
+  font-weight: bold;
+  font-size: 2rem;
+  text-align: left;
+}

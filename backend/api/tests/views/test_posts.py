@@ -2,9 +2,11 @@ import pytest
 from django.test import Client
 from api.views.posts import posts, like_unlike_post
 from api.models.user import User
-
 from api.lib.token import generate_token
 from api.models.post import Post
+from django.core.files.uploadedfile import SimpleUploadedFile
+from unittest.mock import patch
+
 
 def generate_token_test(user_id):
     return generate_token(user_id)
@@ -37,9 +39,10 @@ def test_create_post():
     )
     token = generate_token_test(user.id)
     response = client.post('/api/posts', {
-        'text': 'Test Post'
+        'text': 'Test Post',
+      
 
-    }, content_type='application/json', HTTP_AUTHORIZATION=f'Bearer {token}')
+    },  HTTP_AUTHORIZATION=f'Bearer {token}')
     assert response.status_code == 201
     print(f"Response line 29: {response.json()}")
     assert response.json()['message'] == 'Post created'
@@ -52,6 +55,51 @@ def test_create_post():
     assert created_post.user == user
 
 
+@pytest.mark.django_db
+def test_create_post_with_image():
+    client = Client()
+
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    token = generate_token_test(user.id)
+     # Create a simple test image
+    test_image = SimpleUploadedFile(
+        "test.png",
+        b"fake image content",
+        content_type="image/png"
+    )
+    
+    # Mock Cloudinary upload to avoid external API calls
+    with patch('cloudinary.uploader.upload') as mock_upload:
+        mock_upload.return_value = {
+            'secure_url': 'https://res.cloudinary.com/test/image/upload/test.jpg'
+        }
+        
+        response = client.post('/api/posts', {
+            'text': 'Test Post with Image',
+            'image': test_image
+        }, HTTP_AUTHORIZATION=f'Bearer {token}')
+    
+    assert response.status_code == 201
+    response_data = response.json()
+    assert response_data['post']['image_url'] == 'https://res.cloudinary.com/test/image/upload/test.jpg'
+    
+
+
+@pytest.mark.django_db
+def test_create_post_no_token():
+    """Test creating post without authentication token"""
+    client = Client()
+    
+    response = client.post('/api/posts', {
+        'text': 'Test Post',
+    })
+    
+    assert response.status_code == 401
 
 
 

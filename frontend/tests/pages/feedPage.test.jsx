@@ -22,10 +22,19 @@ vi.mock("react-router-dom", () => {
 describe("Feed Page", () => {
   beforeEach(() => {
     window.localStorage.removeItem("token");
+    window.localStorage.removeItem("user");
   });
 
   test("It displays posts from the backend", async () => {
     window.localStorage.setItem("token", "testToken");
+
+    const mockUser = {
+      first_name: "john",
+      last_name: "doe",
+      email: "john@example.com",
+    };
+
+    window.localStorage.setItem("user", JSON.stringify(mockUser));
 
     const posts = [
       {

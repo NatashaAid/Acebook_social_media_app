@@ -16,7 +16,7 @@ def test_comment_model():
     post = Post.objects.create(
         user=user,
         text="Test post content",
-        img_url="http://example.com/image.jpg"
+        image_url="http://example.com/image.jpg"
     )
 
     comment = Comment.objects.create(post=post, user=user, text="Lovely post!")
@@ -40,7 +40,7 @@ def test_comment_model_str():
     post = Post.objects.create(
         user=user,
         text="Test post content",
-        img_url="http://example.com/image.jpg"
+        image_url="http://example.com/image.jpg"
     )
 
     comment = Comment.objects.create(post=post, user=user, text="Lovely post!")
