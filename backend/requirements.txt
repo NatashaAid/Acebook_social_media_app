@@ -1,11 +1,14 @@
 asgiref==3.9.1
 astroid==3.3.11
 certifi==2025.8.3
+charset-normalizer==3.4.3
 cloudinary==1.44.1
 dill==0.4.0
 Django==5.2.4
+django-cloudinary-storage==0.3.0
 django-cors-headers==4.7.0
 dotenv==0.9.9
+idna==3.10
 iniconfig==2.1.0
 isort==6.0.1
 mccabe==0.7.0
@@ -20,6 +23,7 @@ pylint==3.3.7
 pytest==8.4.1
 pytest-django==4.8.0
 python-dotenv==1.0.0
+requests==2.32.4
 six==1.17.0
 sqlparse==0.5.3
 tomlkit==0.13.3
