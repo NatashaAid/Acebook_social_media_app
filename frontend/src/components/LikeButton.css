@@ -1,4 +1,4 @@
-.like-button {
+/* .like-button {
   background: none;
   border: none;
   border-radius: 4px;
@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   cursor: pointer;
-}
+} */
 
 .like-icon {
   font-size: 2rem;     
