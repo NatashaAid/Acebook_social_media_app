@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
-import CreatePost from "../../components/CreatePost";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
