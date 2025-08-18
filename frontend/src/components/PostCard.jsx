@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import profileIcon from "../assets/profileIcon.jpg";
 import LikeButton from "./LikeButton";
 import { useState } from "react";
 import { likePost, unlikePost } from "../services/posts";
