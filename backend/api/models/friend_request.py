@@ -4,7 +4,7 @@ from django.db import models
 
 
 
-class FriendsRequest(models.Model):
+class FriendRequest(models.Model):
 
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -24,5 +24,5 @@ class FriendsRequest(models.Model):
         ]
 
     def __str__(self):
-        return f"Friend request from {self.requestor.first_name} {self.requestor.last_name} to {self.receiver.first_name} {self.receiver.last_name}"
+        return f"Friend request from {self.requestor} to {self.receiver}"
 
