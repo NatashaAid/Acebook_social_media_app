@@ -16,8 +16,20 @@ def posts(request):
     
     if request.method == 'GET':
 
+        user_id = request.GET.get("user_id")
+        user = None
 
-        posts = Post.objects.all().order_by('-published_date')
+        if user_id == "me":
+            try:
+                user = User.objects.get(id=request.user_id)
+                posts = Post.objects.filter(user_id=user.id).order_by("-published_date")
+            except User.DoesNotExist:
+                return JsonResponse({'error': 'User not found.'}, status=404)
+        else:
+            posts = Post.objects.all().order_by('-published_date')
+        
+
+ 
 
         post_list = []
         for post in posts:
@@ -38,6 +50,7 @@ def posts(request):
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
+        # print(post_list)
 
         return JsonResponse({'posts': post_list, 'token': token})
     
@@ -156,32 +169,6 @@ def single_post(request, post_id):
         return JsonResponse({'error': 'Post not found'}, status=404)
         
 
-
-@token_required
-@csrf_exempt
-def get_all_comments(request, post_id):
-    
-    try:
-
-        post = Post.objects.get(id=post_id)
-
-        comments = Comment.objects.filter(post__id=post_id).order_by('-created_at')
-
-        comments_list = []
-        for comment in comments:
-            comment_dict = model_to_dict(comment)
-            comment_dict['likes_count'] = comment.likes.count()
-            comment_dict['liked_by_user_ids'] = list(comment.likes.values_list('id', flat=True))
-            comments_list.append(comment_dict)
-        
-        user_id = request.user_id
-        token = generate_token(user_id)
-
-        return JsonResponse({'comments': comments_list, 'token': token})
-    
-
-    except Post.DoesNotExist:
-        return JsonResponse({'error': 'Post not found'}, status=404)
 
 
 @token_required

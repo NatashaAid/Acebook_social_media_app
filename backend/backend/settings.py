@@ -99,6 +99,7 @@ DATABASES = {
 
         'NAME': DATABASE_NAME,  # <- make sure this matches your db
         'USER': DATABASE_USER,
+
         'PASSWORD': '',
         'HOST': 'localhost',
         'PORT': '5432',

@@ -1,7 +1,7 @@
 // docs: https://vitejs.dev/guide/env-and-mode.html
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
-export async function getPosts(token) {
+export async function getPosts(token, user_id = null) {
   const requestOptions = {
     method: "GET",
     headers: {
@@ -9,7 +9,12 @@ export async function getPosts(token) {
     },
   };
 
-  const response = await fetch(`${BACKEND_URL}/posts`, requestOptions);
+  let endpoint = `${BACKEND_URL}/posts`;
+
+  if (user_id) {
+    endpoint += `?user_id=${user_id}`;
+  }
+  const response = await fetch(endpoint, requestOptions);
 
   if (response.status !== 200) {
     throw new Error("Unable to fetch posts");
@@ -37,7 +42,6 @@ export async function getSinglePost(postId, token) {
     `${BACKEND_URL}/posts/${postId}`,
     requestOptions
   );
-  
 
   if (response.status === 401 || response.status === 403) {
     console.log(response);
@@ -84,4 +88,29 @@ export async function createPost(token, text, image) {
   if (response.status === 500) {
     throw new Error("Failed to create post — please try again.");
   }
+}
+
+export async function likePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
+  
+}
+
+export async function unlikePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
 }

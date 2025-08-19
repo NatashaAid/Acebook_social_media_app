@@ -1,8 +1,27 @@
 import { useNavigate } from "react-router-dom";
 import profileIcon from "../assets/profileIcon.jpg";
+import LikeButton from "./LikeButton";
+import { useState } from "react";
+import { likePost, unlikePost } from "../services/posts";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+  const [likes, setLikes] = useState(post.likes_count || 0);
+  const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
+
+  const handleLike = async () => {
+     if (!liked) {
+      const newLikes = await likePost(post.id, token);
+      setLikes(newLikes);
+      setLiked(true);
+    } else {
+      const newLikes = await unlikePost(post.id, token);
+      setLikes(newLikes);
+      setLiked(false);
+    }
+  };
+
   return (
     // <li
     //   key={post.id}
@@ -95,7 +114,7 @@ const PostCard = ({ post }) => {
       key={post.id}
       className="box is-flex"
       style={{
-        maxWidth: "60rem",
+        maxWidth: "65rem",
         width: "100%",
         margin: "1rem auto",
         marginBottom: "5rem",
@@ -112,18 +131,19 @@ const PostCard = ({ post }) => {
     >
       {/* Profile Image */}
       <div className="mr-4">
-        <figure className="image is-64x64">
-          <img
-            src={profileIcon}
-            alt="Profile"
-            className="is-rounded"
-            style={{
-              border: "2px solid #7B3FBF",
-              width: "4rem",
-              height: "4rem",
-            }}
-          />
-        </figure>
+        <img
+          src={profileIcon}
+          alt="Profile"
+          className="is-rounded"
+          style={{
+            width: "5rem",
+            height: "5rem",
+            marginRight: "1rem",
+            borderRadius: "50%",
+            objectFit: "cover",
+            border: "1px black solid",
+          }}
+        />
       </div>
 
       {/* Post Content */}
@@ -169,27 +189,18 @@ const PostCard = ({ post }) => {
             className="is-size-7 mb-2 has-text-left p-0"
             style={{ color: "#666666" }}
           >
-            {post.likes_count} {post.likes_count === 1 ? "Like" : "Likes"}
+            {likes} {likes === 1 ? "Like" : "Likes"}
           </p>
         </div>
 
         <div className="buttons">
-          <button
-            className="button is-small"
-            style={{
-              backgroundColor: "#7B3FBF",
-              color: "#fff",
-              border: "none",
-            }}
-          >
-            Like
-          </button>
+          <LikeButton liked={liked} onLike={handleLike} />
           <button
             onClick={() => navigate(`/posts/${post.id}`)}
             className="button is-small"
             style={{
               backgroundColor: "#c0c0c0",
-              color: "#333",
+              color: "#3d3a3aff",
               border: "none",
             }}
           >

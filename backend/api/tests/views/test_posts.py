@@ -27,6 +27,45 @@ def test_get_all_posts():
     # check the list of posts is empty
     assert len(response.json()['posts']) == 0
 
+
+@pytest.mark.django_db
+def test_get_all_logged_in_user_posts():
+    client = Client()
+    user_one = User.objects.create(
+        first_name="Jane",
+        last_name="Doe",
+        email="Jane@example.com",
+        password="testpassword"
+    )
+    user_two = User.objects.create(
+        first_name="John",
+        last_name="Smith",
+        email="John@example.com",
+        password="testpassword"
+    )
+  
+    token_one = generate_token_test(user_one.id)
+    token_two = generate_token_test(user_two.id)
+
+    post_one = Post.objects.create(text="Hello this is post one!", user=user_one)
+    post_two = Post.objects.create(text="Hello this is post two!", user=user_two)
+
+    response = client.get('/api/posts?user_id=me', HTTP_AUTHORIZATION=f'Bearer {token_two}')
+
+    assert response.status_code == 200
+    # check the list of posts is empty
+    assert len(response.json()['posts']) == 1
+
+    post = response.json()['posts'][0]
+
+    assert post.get("text") == "Hello this is post two!"
+
+
+
+
+    
+
+
 @pytest.mark.django_db
 def test_create_post():
     client = Client()
