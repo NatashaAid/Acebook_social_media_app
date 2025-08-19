@@ -98,19 +98,11 @@ const CreatePost = ({ setPosts }) => {
       localStorage.setItem("token", data.token);
     } catch (error) {
       console.error("Error creating post:", error);
-      console.log(error);
       setError("Failed to create post — please try again.");
     } finally {
       setIsUploading(false);
     }
   }
-  let num = 0;
-  console.log(imagePreview, (num += 1));
-  useEffect(() => {
-    console.log("imagePreview state changed to:", imagePreview);
-  }, [imagePreview]);
-
-  console.log(error);
 
   return (
     <div

@@ -1,13 +1,8 @@
-//
-
-import { useNavigate } from "react-router-dom";
 import NavComponent from "./NavComponent";
+import { useUser } from "../context/UserContext";
 
 const HeaderComponent = () => {
-  const userStr = localStorage.getItem("user");
-  const user = JSON.parse(userStr);
-  const loggedIn = user !== null;
-  console.log(loggedIn);
+  const { isLoggedIn } = useUser();
 
   return (
     <div>
@@ -21,7 +16,7 @@ const HeaderComponent = () => {
         <h1 style={{ color: "white", fontWeight: "bold", fontSize: "2rem" }}>
           Acebook
         </h1>
-        {loggedIn && <NavComponent />}
+        {isLoggedIn && <NavComponent />}
       </header>
     </div>
   );

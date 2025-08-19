@@ -4,13 +4,13 @@ import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
 import "./ProfilePage.css";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../../context/UserContext";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  //
+  const { isLoggedIn, token, logoutUser, initialized } = useUser();
 
   useEffect(() => {
     const fetchMyPosts = async () => {
@@ -29,15 +29,23 @@ const ProfilePage = () => {
         setPosts(data.posts);
         localStorage.setItem("token", data.token);
       } catch (err) {
-        console.error(err);
-        navigate("/login");
+        if (err.message && err.message.includes("Unauthorized")) {
+          logoutUser();
+        }
+        console.error("Fetch error:", err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchMyPosts();
-  }, [navigate]);
+    if (initialized && isLoggedIn && token) {
+      fetchMyPosts();
+    } else if (initialized && !isLoggedIn) {
+      navigate("/login");
+    }
+  }, [navigate, logoutUser, initialized, isLoggedIn, token]);
+  //
+
   return (
     <>
       <ProfileBanner />
