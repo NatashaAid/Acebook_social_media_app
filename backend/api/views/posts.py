@@ -159,11 +159,12 @@ def single_post(request, post_id):
                     'email': post.user.email,
                 },
                 'text': post.text,
-                'img_url': post.image_url if post.image_url else None,
+                'image_url': post.image_url.url if post.image_url else None,
                 'published_date': post.published_date,
                 'likes_count': post.likes.count(),
                 'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
             }
+            print(post_data, "LINE")
             user_id = request.user_id
             token = generate_token(user_id)
             return JsonResponse({'post': post_data, 'token': token}, status=200)
