@@ -8,8 +8,9 @@
 }
 
 .form-wrapper {
+  margin-top: 8rem;
   width: 450px;
-  margin: 80px auto; /* Push it down from the top */
+  /* margin: auto; Push it down from the top */
   background-color: white;
   padding: 40px;
   border-radius: 8px;

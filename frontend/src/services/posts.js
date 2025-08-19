@@ -1,7 +1,7 @@
 // docs: https://vitejs.dev/guide/env-and-mode.html
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
-export async function getPosts(token) {
+export async function getPosts(token, user_id = null) {
   const requestOptions = {
     method: "GET",
     headers: {
@@ -9,13 +9,22 @@ export async function getPosts(token) {
     },
   };
 
-  const response = await fetch(`${BACKEND_URL}/posts`, requestOptions);
+  let endpoint = `${BACKEND_URL}/posts`;
 
+  if (user_id) {
+    endpoint += `?user_id=${user_id}`;
+  }
+  const response = await fetch(endpoint, requestOptions);
+
+  if (response.status == 401) {
+    throw new Error("Unauthorized User");
+  }
   if (response.status !== 200) {
     throw new Error("Unable to fetch posts");
   }
 
   const data = await response.json();
+
   return data;
 }
 
@@ -36,11 +45,8 @@ export async function getSinglePost(postId, token) {
     `${BACKEND_URL}/posts/${postId}`,
     requestOptions
   );
-  console.log(response.status);
 
   if (response.status === 401 || response.status === 403) {
-    console.log(response);
-
     throw new Error("Unauthorized — please log in again.");
   }
 
@@ -57,7 +63,55 @@ export async function getSinglePost(postId, token) {
   return data;
 }
 
-export const createComment = async (postId, Text, token) => {
+export async function createPost(token, text, image) {
+  const formData = new FormData();
+  formData.append("text", text);
+  formData.append("image", image);
 
-  console.log("Making a real API call would happen here!");
-};
+  const response = await fetch(`${BACKEND_URL}/posts`, {
+    method: "POST",
+    body: formData,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 201) {
+    let data = await response.json();
+    return data;
+  }
+  if (response.status === 401 || response.status === 403) {
+    console.log(response);
+
+    throw new Error("Unauthorized — please log in again.");
+  }
+
+  if (response.status === 500) {
+    throw new Error("Failed to create post — please try again.");
+  }
+}
+
+export async function likePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
+}
+
+export async function unlikePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
+}
+

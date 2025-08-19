@@ -1,4 +1,4 @@
-Post Card Css p {
+/* Post Card Css p {
   color: black;
 }
 
@@ -22,4 +22,14 @@ img {
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+} */
+
+.custom-button {
+  color: rgb(82, 82, 82);
+  transition: color 0.3s ease;
+}
+
+.custom-button:hover {
+  color: rgb(56, 0, 109);
+  cursor: pointer;
 }

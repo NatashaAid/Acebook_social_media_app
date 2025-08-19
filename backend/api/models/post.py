@@ -13,14 +13,16 @@ from django.db import models
 
 #     def __str__(self):
 #         return self.title
-    
+
+from cloudinary.models import CloudinaryField
+
 
 
 
 class Post(models.Model):
     user = models.ForeignKey('api.User', on_delete=models.CASCADE, related_name='posts')
     text = models.TextField() 
-    img_url = models.CharField(max_length=255, blank=True, null=True) 
+    image_url = CloudinaryField('image', blank=True, null=True)  # Changed from img_url
     published_date = models.DateTimeField(auto_now_add=True)
     likes = models.ManyToManyField('api.User', related_name='liked_posts', blank=True)
 

@@ -2,46 +2,52 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPosts } from "../../services/posts";
 import PostList from "../../components/PostList";
+import CreatePost from "../../components/CreatePost";
+import "./FeedPage.css";
+import { useUser } from "../../context/UserContext";
 
 export function FeedPage() {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { isLoggedIn, token, logoutUser, initialized } = useUser();
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const token = localStorage.getItem("token");
-      const loggedIn = token !== null;
-
-      if (!loggedIn) {
-        navigate("/login");
-        return;
-      }
-
       try {
         const data = await getPosts(token);
         setPosts(data.posts);
         localStorage.setItem("token", data.token);
       } catch (err) {
-        console.error(err);
-        navigate("/login");
+        console.log(err);
+
+        if (err.message && err.message.includes("Unauthorized")) {
+          logoutUser();
+        }
+        console.error("Fetch error:", err);
+      } finally {
+        setLoading(false);
       }
     };
 
-    fetchPosts();
-  }, [navigate]);
+    if (initialized && isLoggedIn && token) {
+      fetchPosts();
+    } else if (initialized && !isLoggedIn) {
+      navigate("/login");
+    }
+  }, [initialized, isLoggedIn, logoutUser, navigate, token]);
 
-  const token = localStorage.getItem("token");
-  if (!token) {
-    navigate("/login");
-    return;
+  if (loading) {
+    return <h1>Loading.....</h1>;
   }
   return (
-    <>
+    <div>
+      <CreatePost setPosts={setPosts} />
       {Array.isArray(posts) && posts.length > 0 ? (
         <PostList posts={posts} />
       ) : (
         <h1>No Posts</h1>
       )}
-    </>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import profileIcon from "../../src/assets/profileIcon.jpg";
 import { FeedPage } from "../../src/pages/Feed/FeedPage";
 import { getPosts } from "../../src/services/posts";
 import { useNavigate } from "react-router-dom";
+import { UserProvider } from "../../src/context/UserContext";
 
 // Mocking the getPosts service
 vi.mock("../../src/services/posts", () => {
@@ -22,10 +23,19 @@ vi.mock("react-router-dom", () => {
 describe("Feed Page", () => {
   beforeEach(() => {
     window.localStorage.removeItem("token");
+    window.localStorage.removeItem("user");
   });
 
   test("It displays posts from the backend", async () => {
     window.localStorage.setItem("token", "testToken");
+
+    const mockUser = {
+      first_name: "john",
+      last_name: "doe",
+      email: "john@example.com",
+    };
+
+    window.localStorage.setItem("user", JSON.stringify(mockUser));
 
     const posts = [
       {
@@ -48,7 +58,11 @@ describe("Feed Page", () => {
       token: "newToken",
     });
 
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
 
     const post = await screen.findByText(
       "Excited to share my latest update, how is everyone doing today!"
@@ -59,7 +73,11 @@ describe("Feed Page", () => {
   });
 
   test("It navigates to login if no token is present", async () => {
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
     const navigateMock = useNavigate();
     expect(navigateMock).toHaveBeenCalledWith("/login");
   });
