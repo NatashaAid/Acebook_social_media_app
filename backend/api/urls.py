@@ -4,7 +4,7 @@ from .views.users import create_user, signup_user
 from .views.posts import posts, like_unlike_post
 from .views.users import create_user
 from .views.authentication import create_token, protected_endpoint
-from .views.comments import comments
+from .views.comments import comments, delete_comment_by_id
 
 
 urlpatterns = [
@@ -15,6 +15,8 @@ urlpatterns = [
     path('protected', protected_endpoint),
     path('posts/<int:post_id>', single_post),
     path('posts/<int:post_id>/comments', comments),
-    path('posts/<int:post_id>/like', like_unlike_post)
+    path('posts/<int:post_id>/comments/<int:comment_id>', delete_comment_by_id),
+    path('posts/<int:post_id>/like', like_unlike_post),
+    
     ]
  
