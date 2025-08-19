@@ -33,7 +33,7 @@ def posts(request):
 
         post_list = []
         for post in posts:
-            post_dict = model_to_dict(post)
+            post_dict = model_to_dict(post, exclude=['likes'])
             post_dict['user'] = {
             'id': post.user.id,
             'first_name': post.user.first_name,
@@ -48,10 +48,11 @@ def posts(request):
             post_list.append(post_dict)
         
   
-        
+     
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
+
 
         return JsonResponse({'posts': post_list, 'token': token})
     
