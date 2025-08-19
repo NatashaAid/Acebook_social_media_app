@@ -17,3 +17,10 @@ header {
   font-size: 2rem;
   text-align: left;
 }
+nav a span {
+  transition: color 0.3s ease;
+}
+
+nav a:hover span {
+  color: purple !important;
+}
