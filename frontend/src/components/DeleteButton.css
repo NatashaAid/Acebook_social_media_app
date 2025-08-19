@@ -3,17 +3,17 @@
   border: none;
   padding: 0.4rem 1rem;
   border-radius: 4px;
+  margin-left: auto;
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: background 0.2s;
 }
 
 .delete-button:hover .delete-icon {
-  color: #e00;
+  color:#d70b0b;
 }
 
 .delete-icon {
   font-size: 2rem;
-  color: #888;
+  color: #888888;
 }

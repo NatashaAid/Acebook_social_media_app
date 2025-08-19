@@ -3,12 +3,17 @@ import profileIcon from "../assets/profileIcon.jpg";
 import LikeButton from "./LikeButton";
 import { useState } from "react";
 import { likePost, unlikePost } from "../services/posts";
+import DeleteButton from "./DeleteButton";
+import { DeletePost } from "../services/posts";
 
-const PostCard = ({ post }) => {
+const PostCard = ({ post, setPosts }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
   const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
+  const userStr = localStorage.getItem("user");
+  const user = userStr ? JSON.parse(userStr) : null;
+  const showDelete = user && user.id === post.user.id;
 
   const handleLike = async () => {
      if (!liked) {
@@ -21,6 +26,18 @@ const PostCard = ({ post }) => {
       setLiked(false);
     }
   };
+
+  const handleDeletePost = async () => {
+  try {
+    await DeletePost(post.id, token);
+    if (setPosts) {
+      setPosts(prev => prev.filter(p => p.id !== post.id));
+    }
+  } 
+  catch (error) {
+    console.error("Failed to delete post:", error);
+  }
+};
 
   return (
     // <li

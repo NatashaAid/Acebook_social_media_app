@@ -52,7 +52,7 @@ export function FeedPage() {
     <div>
       <CreatePost setPosts={setPosts} />
       {Array.isArray(posts) && posts.length > 0 ? (
-        <PostList posts={posts} />
+        <PostList posts={posts} setPosts={setPosts} />
       ) : (
         <h1>No Posts</h1>
       )}
