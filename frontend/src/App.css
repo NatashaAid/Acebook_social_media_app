@@ -17,3 +17,20 @@ header {
   font-size: 2rem;
   text-align: left;
 }
+.custom-nav {
+  transition: color 0.3s ease;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.custom-nav:hover {
+  color: purple !important;
+}
+
+.custom-link {
+  color: grey;
+}
+
+.custom-link:hover {
+  color: purple !important;
+}

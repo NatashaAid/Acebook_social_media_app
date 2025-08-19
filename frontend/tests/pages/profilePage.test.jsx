@@ -4,6 +4,7 @@ import profileIcon from "../../src/assets/profileIcon.jpg";
 import { getPosts } from "../../src/services/posts";
 import ProfilePage from "../../src/pages/Profile/ProfilePage";
 import { useNavigate } from "react-router-dom";
+import { UserProvider } from "../../src/context/UserContext";
 
 // Mocking the getPosts service
 vi.mock("../../src/services/posts", () => {
@@ -55,7 +56,11 @@ describe("Profile Page", () => {
       token: "newToken",
     });
 
-    render(<ProfilePage />);
+    render(
+      <UserProvider>
+        <ProfilePage />
+      </UserProvider>
+    );
 
     expect(getPosts).toHaveBeenCalledWith("testToken", "me");
 
@@ -85,7 +90,11 @@ describe("Profile Page", () => {
       token: "newToken",
     });
 
-    render(<ProfilePage />);
+    render(
+      <UserProvider>
+        <ProfilePage />
+      </UserProvider>
+    );
 
     const post = await screen.findByText("No Posts");
     expect(post.textContent).toEqual("No Posts");
@@ -98,7 +107,11 @@ describe("Profile Page", () => {
     };
 
     window.localStorage.setItem("user", JSON.stringify(mockUser));
-    render(<ProfilePage />);
+    render(
+      <UserProvider>
+        <ProfilePage />
+      </UserProvider>
+    );
     const navigateMock = useNavigate();
     expect(navigateMock).toHaveBeenCalledWith("/login");
   });

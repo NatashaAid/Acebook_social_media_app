@@ -8,10 +8,12 @@ const PostCard = ({ post }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
-  const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
+  const [liked, setLiked] = useState(
+    post.liked_by_user_ids?.includes(post.user.id) || false
+  );
 
   const handleLike = async () => {
-     if (!liked) {
+    if (!liked) {
       const newLikes = await likePost(post.id, token);
       setLikes(newLikes);
       setLiked(true);

@@ -18,7 +18,6 @@ def test_get_all_posts():
         first_name="Test",
         last_name="User",
         email="testuser@example.com",
-        password="testpassword"
     )
   
     token = generate_token_test(user.id)
@@ -285,3 +284,87 @@ def test_like_post_requesting_user_not_found():
     response = client.post(f'/api/posts/{post.id}/like', HTTP_AUTHORIZATION=f'Bearer {token}')
     assert response.status_code == 404
     assert response.json()['error'] == 'User not found'
+
+
+#testing for DELETE post
+@pytest.mark.django_db
+def test_delete_post_success():
+    """Test successfully deleting a post by id by creator of post"""
+    client = Client()
+    
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    
+    post = Post.objects.create(
+        text="Post to be deleted",
+        user=user
+    )
+    
+    token = generate_token_test(user.id)
+    response = client.delete(f'/api/posts/{post.id}', HTTP_AUTHORIZATION=f'Bearer {token}')
+    
+    assert response.status_code == 200
+    assert response.json()['message'] == 'Post deleted successfully'
+    assert response.json()['deleted_post_id'] == post.id
+    assert response.json()['token'] is not None
+    
+    
+    assert not Post.objects.filter(id=post.id).exists()
+
+@pytest.mark.django_db
+def test_delete_post_not_owner():
+    """Test trying to delete a post that doesn't belong to the user"""
+    client = Client()
+    
+    # Create two users
+    owner = User.objects.create(
+        first_name="Owner",
+        last_name="User",
+        email="owner@example.com",
+        password="testpassword"
+    )
+    
+    second_user = User.objects.create(
+        first_name="Second",
+        last_name="User",
+        email="second@example.com",
+        password="testpassword"
+    )
+    
+
+    post = Post.objects.create(
+        text="Owner's post",
+        user=owner
+    )
+    
+    # second user tries to delete it
+    token = generate_token_test(second_user.id)
+    response = client.delete(f'/api/posts/{post.id}', HTTP_AUTHORIZATION=f'Bearer {token}')
+    
+    assert response.status_code == 403
+    assert response.json()['error'] == 'You can only delete your own posts'
+    
+    
+    assert Post.objects.filter(id=post.id).exists()
+
+@pytest.mark.django_db
+def test_delete_post_not_found():
+    """Test trying to delete a non-existent post"""
+    client = Client()
+    
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    
+    token = generate_token_test(user.id)
+    response = client.delete('/api/posts/99999', HTTP_AUTHORIZATION=f'Bearer {token}')
+    
+    assert response.status_code == 404
+    assert response.json()['error'] == 'Post not found'

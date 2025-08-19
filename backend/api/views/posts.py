@@ -33,7 +33,7 @@ def posts(request):
 
         post_list = []
         for post in posts:
-            post_dict = model_to_dict(post)
+            post_dict = model_to_dict(post, exclude=['likes'])
             post_dict['user'] = {
             'id': post.user.id,
             'first_name': post.user.first_name,
@@ -47,10 +47,12 @@ def posts(request):
             post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
             post_list.append(post_dict)
         
+  
+     
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
-        # print(post_list)
+
 
         return JsonResponse({'posts': post_list, 'token': token})
     
@@ -143,31 +145,54 @@ def posts(request):
 @token_required
 @csrf_exempt
 def single_post(request, post_id):
-    try:
-        post = Post.objects.get(id=post_id)
+    """Handle both GET (get post by id ) and DELETE (delete post by id) requests"""
+    if request.method =="GET":
+        try:
+            post = Post.objects.get(id=post_id)
 
-        post_data = {
-            'id': post.id,
-            'user': {
-                'id': post.user.id,
-                'first_name': post.user.first_name,
-                'last_name': post.user.last_name,
-                'email': post.user.email,
-                'password': post.user.password
-            },
-            'text': post.text,
-            'img_url': post.image_url if post.image_url else None,
-            'published_date': post.published_date,
-            'likes_count': post.likes.count(),
-            'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
-        }
-        user_id = request.user_id
-        token = generate_token(user_id)
-        return JsonResponse({'post': post_data, 'token': token}, status=200)
+            post_data = {
+                'id': post.id,
+                'user': {
+                    'id': post.user.id,
+                    'first_name': post.user.first_name,
+                    'last_name': post.user.last_name,
+                    'email': post.user.email,
+                },
+                'text': post.text,
+                'image_url': post.image_url.url if post.image_url else None,
+                'published_date': post.published_date,
+                'likes_count': post.likes.count(),
+                'liked_by_user_ids': list(post.likes.values_list('id', flat=True))
+            }
+            print(post_data, "LINE")
+            user_id = request.user_id
+            token = generate_token(user_id)
+            return JsonResponse({'post': post_data, 'token': token}, status=200)
+    
+        except Post.DoesNotExist:
+            return JsonResponse({'error': 'Post not found'}, status =404)
+    elif request.method =='DELETE':
+        try:
+            post= Post.objects.get(id=post_id)
 
-    except Post.DoesNotExist:
-        return JsonResponse({'error': 'Post not found'}, status=404)
+            if post.user.id != request.user_id:
+                return JsonResponse({'error': 'You can only delete your own posts'}, status=403)
+            deleted_post_id =post.id
+            
+            post.delete()
+            
+            user_id = request.user_id
+            token = generate_token(user_id)
+            
+            return JsonResponse({'message': 'Post deleted successfully','deleted_post_id': deleted_post_id,'token': token
+            }, status=200)
         
+        
+        except Post.DoesNotExist:
+            return JsonResponse({'error': 'Post not found'}, status=404)
+        
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
 

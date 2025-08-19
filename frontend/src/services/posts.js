@@ -16,12 +16,15 @@ export async function getPosts(token, user_id = null) {
   }
   const response = await fetch(endpoint, requestOptions);
 
+  if (response.status == 401) {
+    throw new Error("Unauthorized User");
+  }
   if (response.status !== 200) {
     throw new Error("Unable to fetch posts");
   }
 
   const data = await response.json();
-  console.log(data);
+
   return data;
 }
 
@@ -44,8 +47,6 @@ export async function getSinglePost(postId, token) {
   );
 
   if (response.status === 401 || response.status === 403) {
-    console.log(response);
-
     throw new Error("Unauthorized — please log in again.");
   }
 
@@ -100,7 +101,6 @@ export async function likePost(postId, token) {
   });
   const data = await response.json();
   return data.like_count;
-  
 }
 
 export async function unlikePost(postId, token) {
@@ -114,3 +114,4 @@ export async function unlikePost(postId, token) {
   const data = await response.json();
   return data.like_count;
 }
+
