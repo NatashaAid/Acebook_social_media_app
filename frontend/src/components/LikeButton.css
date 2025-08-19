@@ -1,0 +1,20 @@
+/* .like-button {
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 0.4rem 1rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+} */
+
+.like-icon {
+  font-size: 2rem;     
+  color: #45404a; 
+}
+
+
+.like-button.liked 
+.like-icon {
+  color: #ec0edd;
+}

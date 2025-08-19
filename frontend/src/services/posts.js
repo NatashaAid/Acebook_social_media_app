@@ -89,3 +89,28 @@ export async function createPost(token, text, image) {
     throw new Error("Failed to create post — please try again.");
   }
 }
+
+export async function likePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
+  
+}
+
+export async function unlikePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/like`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await response.json();
+  return data.like_count;
+}
