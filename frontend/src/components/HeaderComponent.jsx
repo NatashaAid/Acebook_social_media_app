@@ -4,15 +4,11 @@ import { useNavigate } from "react-router-dom";
 import NavComponent from "./NavComponent";
 
 const HeaderComponent = () => {
-  const navigate = useNavigate;
-  const token = localStorage.getItem("token");
+  const userStr = localStorage.getItem("user");
+  const user = JSON.parse(userStr);
+  const loggedIn = user !== null;
+  console.log(loggedIn);
 
-  const loggedIn = token !== null;
-
-  if (!loggedIn) {
-    navigate("/login");
-    return;
-  }
   return (
     <div>
       <header
