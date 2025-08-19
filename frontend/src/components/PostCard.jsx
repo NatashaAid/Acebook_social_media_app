@@ -16,7 +16,7 @@ const PostCard = ({ post, setPosts }) => {
   const showDelete = user && user.id === post.user.id;
 
   const handleLike = async () => {
-     if (!liked) {
+    if (!liked) {
       const newLikes = await likePost(post.id, token);
       setLikes(newLikes);
       setLiked(true);
