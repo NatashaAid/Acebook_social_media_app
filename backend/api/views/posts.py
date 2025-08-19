@@ -50,6 +50,7 @@ def posts(request):
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
+        # print(post_list)
 
         return JsonResponse({'posts': post_list, 'token': token})
     
@@ -168,32 +169,6 @@ def single_post(request, post_id):
         return JsonResponse({'error': 'Post not found'}, status=404)
         
 
-
-@token_required
-@csrf_exempt
-def get_all_comments(request, post_id):
-    
-    try:
-
-        post = Post.objects.get(id=post_id)
-
-        comments = Comment.objects.filter(post__id=post_id).order_by('-created_at')
-
-        comments_list = []
-        for comment in comments:
-            comment_dict = model_to_dict(comment)
-            comment_dict['likes_count'] = comment.likes.count()
-            comment_dict['liked_by_user_ids'] = list(comment.likes.values_list('id', flat=True))
-            comments_list.append(comment_dict)
-        
-        user_id = request.user_id
-        token = generate_token(user_id)
-
-        return JsonResponse({'comments': comments_list, 'token': token})
-    
-
-    except Post.DoesNotExist:
-        return JsonResponse({'error': 'Post not found'}, status=404)
 
 
 @token_required

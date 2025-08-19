@@ -77,3 +77,97 @@ def test_get_comments_invalid_post_id():
     assert response.status_code == 404
     assert response.json().get('error') == 'Post not found'
 
+@pytest.mark.django_db
+def test_create_post_success():
+        client=Client()
+
+        user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+        post = Post.objects.create(user=user, text="My first post")
+
+        token = generate_token_test(user.id)
+        response =client.post(f'/api/posts/{post.id}/comments', {
+        'text':'Test Comment',
+        }, HTTP_AUTHORIZATION =f'Bearer {token}')
+
+
+        print("response json", response.json())
+        assert response.status_code==201
+        assert response.json()['message'] == 'Comment created'
+        # assert response.json()['token'] is not None
+
+        # Verify comment was actually created in the test database
+        created_comment = Comment.objects.get(text='Test Comment')
+        assert created_comment is not None
+        assert created_comment.text == 'Test Comment'
+        assert created_comment.user == user
+
+
+@pytest.mark.django_db
+def test_create_comment_empty_text():
+    """Comment should fail if text is empty"""
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(user=user, text="My post")
+
+    token = generate_token_test(user.id)
+    response = client.post(
+        f'/api/posts/{post.id}/comments',
+        {'text': ''},  
+        HTTP_AUTHORIZATION=f'Bearer {token}'
+    )
+
+    assert response.status_code == 400
+    assert response.json().get('error') == 'Comment cannot be empty'
+
+@pytest.mark.django_db
+def test_create_comment_invalid_post():
+    """Creating comment on a non-existent post should return 404"""
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+
+    token = generate_token_test(user.id)
+    response = client.post(
+        '/api/posts/999/comments',
+        {'text': 'Test Comment'},
+        HTTP_AUTHORIZATION=f'Bearer {token}'
+    )
+
+    assert response.status_code == 404
+    assert response.json().get('error') == 'Post not found'
+
+@pytest.mark.django_db
+def test_create_comment_invalid_post():
+    """Creating comment on a non-existent post should return 404"""
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+
+    token = generate_token_test(user.id)
+    response = client.post(
+        '/api/posts/999/comments',
+        {'text': 'Test Comment'},
+        HTTP_AUTHORIZATION=f'Bearer {token}'
+    )
+
+    assert response.status_code == 404
+    assert response.json().get('error') == 'Post not found'
+
