@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { FeedPage } from "../../src/pages/Feed/FeedPage";
 import { createPost } from "../../src/services/posts";
 import userEvent from "@testing-library/user-event";
+import { UserProvider } from "../../src/context/UserContext";
 
 // Mocking the getPosts service
 vi.mock("../../src/services/posts", () => {
@@ -53,7 +54,11 @@ describe("Create post api request", () => {
       token: "newToken",
     });
 
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
 
     // Find the post input field
     const postInput = screen.getByPlaceholderText(/whats on your mind/i);
@@ -67,7 +72,11 @@ describe("Create post api request", () => {
   });
 
   test("should not allow creating a post with empty input", async () => {
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
 
     const postButton = screen.getByRole("button", { name: /share/i });
     await userEvent.click(postButton);
@@ -110,7 +119,11 @@ describe("Create post api request", () => {
       token: "newToken",
     });
 
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
     // Find the post input field
     const postInput = screen.getByPlaceholderText(/whats on your mind/i);
 
@@ -152,7 +165,11 @@ describe("Create post api request", () => {
       new Error("Failed to create post — please try again.")
     );
 
-    render(<FeedPage />);
+    render(
+      <UserProvider>
+        <FeedPage />
+      </UserProvider>
+    );
     // Find the post input field
     const postInput = screen.getByPlaceholderText(/whats on your mind/i);
 

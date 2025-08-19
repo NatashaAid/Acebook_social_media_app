@@ -4,21 +4,34 @@ import { expect, vi } from "vitest";
 
 import { useNavigate } from "react-router-dom";
 import { login } from "../../src/services/authentication";
-
 import { LoginPage } from "../../src/pages/Login/LoginPage";
+import { UserProvider } from "../../src/context/UserContext";
 
-// Mocking React Router's useNavigate function
-vi.mock("react-router-dom", () => {
-  const navigateMock = vi.fn();
-  const useNavigateMock = () => navigateMock; // Create a mock function for useNavigate
-  return { useNavigate: useNavigateMock };
-});
+const loginUserMock = vi.fn();
+const logoutUserMock = vi.fn();
+const navigateMock = vi.fn();
 
-// Mocking the login service
-vi.mock("../../src/services/authentication", () => {
-  const loginMock = vi.fn();
-  return { login: loginMock };
-});
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => navigateMock,
+}));
+
+//  Mock the login function
+vi.mock("../../src/services/authentication", () => ({
+  login: vi.fn(),
+}));
+
+// Mock UserContext
+vi.mock("../../src/context/UserContext", () => ({
+  useUser: () => ({
+    loginUser: loginUserMock,
+    logoutUser: logoutUserMock,
+    token: null,
+    user: null,
+    isLoggedIn: false,
+    initialized: true,
+  }),
+  UserProvider: ({ children }) => <div>{children}</div>,
+}));
 
 // Reusable function for filling out login form
 async function completeLoginForm() {
@@ -36,13 +49,17 @@ async function completeLoginForm() {
 describe("Login Page", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    render(<LoginPage />);
+    render(
+      <UserProvider>
+        <LoginPage />
+      </UserProvider>
+    );
   });
 
   test("allows a user to login", async () => {
     await completeLoginForm();
 
-    expect(login).toHaveBeenCalledWith("test@email.com", "1234");
+    expect(loginUserMock).toHaveBeenCalledWith("test@email.com", "1234");
   });
 
   test("navigates to /posts on successful login", async () => {
@@ -86,16 +103,19 @@ describe("Login Page", () => {
 
     expect(login).not.toHaveBeenCalled();
   });
-  test("shows 'invalid email or password' when no tokin is returned", async () => {
-    login.mockResolvedValue(null); //no token here
+  test("shows 'invalid email or password' when no token is returned", async () => {
+    loginUserMock.mockRejectedValue(new Error("Invalid email or password"));
 
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Email:"), "test@email.com");
     await user.type(screen.getByLabelText("Password:"), "1234");
     await user.click(screen.getByRole("submit-button"));
 
-    expect(screen.getByText(/Invalid email or password/i)).toBeInTheDocument();
-    expect(login).toHaveBeenCalledWith("test@email.com", "1234");
+    expect(
+      await screen.findByText(/Invalid email or password/i)
+    ).toBeInTheDocument();
+
+    expect(loginUserMock).toHaveBeenCalledWith("test@email.com", "1234");
   });
 
   test("clears error message when valid credentials are entered", async () => {

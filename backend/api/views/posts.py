@@ -47,10 +47,13 @@ def posts(request):
             post_dict['liked_by_user_ids'] = list(post.likes.values_list('id', flat=True))
             post_list.append(post_dict)
         
+  
+        
 
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
-        # print(post_list)
+        print(post_list)
+        print("Hello")
 
         return JsonResponse({'posts': post_list, 'token': token})
     

@@ -3,7 +3,6 @@ import profileIcon from "../assets/profileIcon.jpg";
 const ProfileBanner = () => {
   const userStr = localStorage.getItem("user");
   const user = JSON.parse(userStr);
-  console.log(user, "Banner.jsx");
 
   return (
     <div

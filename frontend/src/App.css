@@ -17,10 +17,20 @@ header {
   font-size: 2rem;
   text-align: left;
 }
-nav a span {
+.custom-nav {
   transition: color 0.3s ease;
+  font-size: 0.8rem;
+  font-weight: bold;
 }
 
-nav a:hover span {
+.custom-nav:hover {
+  color: purple !important;
+}
+
+.custom-link {
+  color: grey;
+}
+
+.custom-link:hover {
   color: purple !important;
 }
