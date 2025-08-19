@@ -1,0 +1,19 @@
+.delete-button {
+  background: none;
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.delete-button:hover .delete-icon {
+  color: #e00;
+}
+
+.delete-icon {
+  font-size: 2rem;
+  color: #888;
+}

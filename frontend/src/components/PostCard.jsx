@@ -206,6 +206,7 @@ const PostCard = ({ post }) => {
           >
             Comment
           </button>
+          {showDelete && (<DeleteButton onDelete={handleDeletePost} />)}
         </div>
       </div>
     </li>
