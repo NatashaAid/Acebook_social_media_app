@@ -56,3 +56,8 @@ export async function getSinglePost(postId, token) {
   const data = await response.json();
   return data;
 }
+
+export const createComment = async (postId, Text, token) => {
+
+  console.log("Making a real API call would happen here!");
+};

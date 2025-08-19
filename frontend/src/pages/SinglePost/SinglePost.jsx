@@ -4,10 +4,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getSinglePost } from "../../services/posts";
 import PostCard from "../../components/PostCard";
 
+import CreateCommentForm from "../../components/CreateCommentForm";
+
 export function SinglePostPage() {
   const { postId } = useParams();
   const [post, setPost] = useState(null);
   const navigate = useNavigate();
+
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -36,6 +39,13 @@ export function SinglePostPage() {
       <div className="feed" role="feed">
         {post && <PostCard post={post} />}
       </div>
+
+      <div className="feed" role="feed">
+        {post && <CreateCommentForm postId={postId} />}
+      </div>
+
+
+
       {/* <LogoutButton /> */}
     </>
   );
