@@ -93,5 +93,55 @@ describe("Create Comment Form Component", () => {
     );
   });
 
+  test("should display an error message if the API fails", async () => {
+
+    const user = userEvent.setup();
+
+    const errorMessage = "Failed to post comment. Please try again.";
+
+    postService.createComment.mockRejectedValue(new Error("API Error"));
+
+    render(
+        <BrowserRouter>
+            <CreateCommentForm postId="post123" />
+        </BrowserRouter>
+    );
+
+
+    await user.type(screen.getByRole("textbox"), "A comment that will fail");
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    const errorElement = await screen.findByText(errorMessage);
+    expect(errorElement).toBeInTheDocument();
+    
+    const inputElement = screen.getByRole("textbox");
+    expect(inputElement.value).toBe("A comment that will fail");
+
+  });
+
+  test("should disable the submit button while the API call is in progress", async () => {
+
+    const user = userEvent.setup();
+
+    postService.createComment.mockReturnValue(new Promise(() => {}));
+
+    render(
+        <BrowserRouter>
+            <CreateCommentForm postId="post123" />
+        </BrowserRouter>
+    );
+
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    await user.type(screen.getByRole("textbox"), "A comment to test loading");
+    user.click(submitButton);
+
+    const submittingButton = await screen.findByRole("button", { name: /submitting/i });
+
+    expect(submitButton).toBeDisabled();
+
+
+  });
+
 
 });

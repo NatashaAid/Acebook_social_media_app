@@ -6,6 +6,7 @@ function CreateCommentForm( {postId} ) {
     // export function CreateCommentForm() {
     const [comment, setComment] = useState("")
     const [error, setError] = useState("")
+    const [isLoading, setIsLoading] = useState(false);
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -13,8 +14,10 @@ function CreateCommentForm( {postId} ) {
             setError("Please enter a comment");
             // setErrorColor("#ff4d4d");
             return;
-            }
+        }
         
+        setIsLoading(true);
+
         const token = localStorage.getItem("token");
 
         try {
@@ -28,6 +31,8 @@ function CreateCommentForm( {postId} ) {
             console.error(err);
             setError("Failed to post comment. Please try again.");
 
+        } finally {
+            setIsLoading(false);
         }
 
         
@@ -53,7 +58,9 @@ function CreateCommentForm( {postId} ) {
                 </p>}
 
                 
-                <button type="submit">Submit</button>
+                <button type="submit" disabled={isLoading}>
+                    {isLoading ? "Submitting..." : "Submit"}
+                </button>
 
             </form>
         </div>
