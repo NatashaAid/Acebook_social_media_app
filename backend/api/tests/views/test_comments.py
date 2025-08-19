@@ -171,3 +171,89 @@ def test_create_comment_invalid_post():
     assert response.status_code == 404
     assert response.json().get('error') == 'Post not found'
 
+
+@pytest.mark.django_db
+def test_delete_comment_succesfully():
+    client =Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(user=user, text="My first post")
+     
+    comment = Comment.objects.create(user= user, post=post, text='test comment')
+    
+    token = generate_token_test(user.id)
+    response =client.delete(f'/api/posts/{post.id}/comments/{comment.id}'
+                            , HTTP_AUTHORIZATION =f'Bearer {token}')
+    
+    assert response.status_code ==200
+    assert response.json()['message'] == 'Comment deleted successfully'
+    assert response.json()['deleted_comment_id'] == comment.id
+    assert response.json()['token'] is not None
+
+
+@pytest.mark.django_db
+def test_delete_nonexistent_comment():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser2@example.com",
+        password="testpassword"
+    )
+    post = Post.objects.create(user=user, text="my post")
+
+    token = generate_token_test(user.id)
+    response = client.delete(f'/api/posts/{post.id}/comments/999',
+             HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    assert response.status_code == 404
+    assert response.json()['error'] == 'Comment not found or does not belong to this post'
+
+@pytest.mark.django_db
+def test_delete_comment_invalid_post():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser3@example.com",
+        password="testpassword"
+    )
+    
+    comment = Comment.objects.create(user=user, post=Post.objects.create(user=user, text="temp post"), text="Test comment")
+    token = generate_token_test(user.id)
+
+    response = client.delete(f'/api/posts/999/comments/{comment.id}',
+                            HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    assert response.status_code == 404
+    assert response.json()['error'] == 'Post not found'
+
+
+@pytest.mark.django_db
+def test_delete_comment_by_other_user():
+    client = Client()
+    owner = User.objects.create(
+        first_name="Owner",
+        last_name="User",
+        email="owner@example.com",
+        password="password"
+    )
+    other_user = User.objects.create(
+        first_name="Hacker",
+        last_name="User",
+        email="hacker@example.com",
+        password="password"
+    )
+    post = Post.objects.create(user=owner, text="Owner's post")
+    comment = Comment.objects.create(user=owner, post=post, text="Owner's comment")
+
+    token = generate_token_test(other_user.id)
+    response = client.delete(f'/api/posts/{post.id}/comments/{comment.id}',
+                    HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    assert response.status_code == 403
+    assert response.json()['error'] == 'You can only delete your own comment.'
