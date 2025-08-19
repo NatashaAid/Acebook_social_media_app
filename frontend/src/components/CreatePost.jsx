@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import profileIcon from "../assets/profileIcon.jpg";
 import { useNavigate } from "react-router-dom";
 import { createPost } from "../services/posts";
+import { Edit3, Camera } from "lucide-react";
+
 const CreatePost = ({ setPosts }) => {
   const [postInput, setPostInput] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
@@ -216,7 +218,16 @@ const CreatePost = ({ setPosts }) => {
                   htmlFor="imageInput"
                   className="flex items-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-lg cursor-pointer hover:bg-purple-200 transition-colors"
                 >
-                  <span className="custom-button">Upload Photo</span>
+                  <span
+                    className="custom-button"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    Upload Photo <Camera size={30} color="purple" />
+                  </span>
                 </label>
                 <input
                   id="imageInput"
@@ -237,8 +248,16 @@ const CreatePost = ({ setPosts }) => {
               </button>
             )}
             {/* Always show the "Share" button when not uploading */}
-            <button className="custom-button" onClick={handlePostSubmit}>
-              Share
+            <button
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+              className="custom-button"
+              onClick={handlePostSubmit}
+            >
+              Share <Edit3 size={30} color="purple" />
             </button>
           </>
         )}
