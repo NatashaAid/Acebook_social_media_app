@@ -82,7 +82,8 @@ def comments(request, post_id):
         except (KeyError, json.JSONDecodeError) as e:
                 return JsonResponse({'error': f'Invalid input {e}'}, status =400)
 
-
+@token_required
+@csrf_exempt
 def delete_comment_by_id(request, post_id, comment_id):
     """handles DELETE comment by id"""
     try:
