@@ -1,24 +1,28 @@
 import profileIcon from "../assets/profileIcon.jpg";
 
 const ProfileBanner = () => {
+  const userStr = localStorage.getItem("user");
+  const user = JSON.parse(userStr);
+  console.log(user, "Banner.jsx");
+
   return (
     <div
-      className=""
+      className="custom-border-bottom"
       style={{
         display: "flex",
         alignItems: "center",
-        marginTop: "2rem",
+        marginTop: "4rem",
         padding: "2rem",
-        borderBottom: "2px solid #e5e7eb", // Light grey border
         backgroundColor: "#ffffff", // White background
-        // borderRadius: "12px",
-        boxShadow: "0 4px 6px rgba(123, 63, 191, 0.1)",
+        marginBottom: "10rem",
+        // boxShadow:
+        //   "0 -4px 6px rgba(123, 63, 191, 0.1), 0 4px 6px rgba(123, 63, 191, 0.1)",
       }}
     >
       <img
         style={{
-          width: "300px",
-          height: "300px",
+          width: "250px",
+          height: "250px",
           borderRadius: "50%",
           border: "4px solid #6b72802e",
           marginRight: "2rem",
@@ -38,13 +42,14 @@ const ProfileBanner = () => {
         <h2
           style={{
             color: "#6b7280", // Grey text
-            fontSize: "2rem",
+            marginLeft: "1rem",
+            fontSize: "1.9rem",
             fontWeight: "bold",
             marginBottom: "1rem",
             textShadow: "0 2px 4px rgba(123, 63, 191, 0.2)",
           }}
         >
-          Zaid Hassan
+          {user.first_name} {user.last_name}
         </h2>
         <h3
           style={{
@@ -58,10 +63,7 @@ const ProfileBanner = () => {
             boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.05)", // Inner shadow
           }}
         >
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-          minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-          aliquip ex ea commodo consequat.
+          {user.bio}
         </h3>
         <div
           style={{

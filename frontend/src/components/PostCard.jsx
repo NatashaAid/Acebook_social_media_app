@@ -95,7 +95,7 @@ const PostCard = ({ post }) => {
       key={post.id}
       className="box is-flex"
       style={{
-        maxWidth: "60rem",
+        maxWidth: "65rem",
         width: "100%",
         margin: "1rem auto",
         marginBottom: "5rem",
@@ -112,18 +112,19 @@ const PostCard = ({ post }) => {
     >
       {/* Profile Image */}
       <div className="mr-4">
-        <figure className="image is-64x64">
-          <img
-            src={profileIcon}
-            alt="Profile"
-            className="is-rounded"
-            style={{
-              border: "2px solid #7B3FBF",
-              width: "4rem",
-              height: "4rem",
-            }}
-          />
-        </figure>
+        <img
+          src={profileIcon}
+          alt="Profile"
+          className="is-rounded"
+          style={{
+            width: "5rem",
+            height: "5rem",
+            marginRight: "1rem",
+            borderRadius: "50%",
+            objectFit: "cover",
+            border: "1px black solid",
+          }}
+        />
       </div>
 
       {/* Post Content */}
