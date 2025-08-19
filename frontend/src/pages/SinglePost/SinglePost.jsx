@@ -12,7 +12,7 @@ export function SinglePostPage() {
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]); // added state for comments
   const navigate = useNavigate();
-  const [loading, setLoading]= useState(true)
+  const [loading, setLoading] = useState(true);
 
 
   useEffect(() => {
@@ -22,15 +22,14 @@ export function SinglePostPage() {
         setPost(data.post);
         setComments(data.post.comments); // set initial comments for the post
         localStorage.setItem("token", data.token);
-
       })
       .catch((err) => {
         console.error(err);
         navigate("/login");
       })
-      .finally(()=>{
+      .finally(() => {
         setLoading(false);
-      })
+      });
   }, [navigate, postId]);
 
   const handleNewComment = (newComment) => {
@@ -43,14 +42,12 @@ export function SinglePostPage() {
     navigate("/login");
     return;
   }
-  
-  if (loading){
-      return <h1>Loading.....</h1>
-    }
+
+  if (loading) {
+    return <h1>Loading.....</h1>;
+  }
   return (
     <>
-      <h2>Post</h2>
-
       <div className="feed" role="feed">
         {post && <PostCard post={post} />}
       </div>
