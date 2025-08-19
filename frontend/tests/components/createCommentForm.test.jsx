@@ -48,9 +48,11 @@ describe("Create Comment Form Component", () => {
 
   test("input field is cleared after user submission", async () => {
 
+    postService.createComment.mockResolvedValue({ comment: {} });
+
     render(
         <BrowserRouter>
-            <CreateCommentForm />
+            <CreateCommentForm onCommentSubmitted={vi.fn()}/>
         </BrowserRouter>
     );
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createComment } from "../services/posts";
 
-function CreateCommentForm( {postId} ) {
+function CreateCommentForm( {postId, onCommentSubmitted} ) {
 
     // export function CreateCommentForm() {
     const [comment, setComment] = useState("")
@@ -21,7 +21,9 @@ function CreateCommentForm( {postId} ) {
         const token = localStorage.getItem("token");
 
         try {
-            await createComment(postId, comment, token);
+            const newComment = await createComment(postId, comment, token);
+
+            onCommentSubmitted(newComment.comment)
 
             setComment("");
             setError("");
