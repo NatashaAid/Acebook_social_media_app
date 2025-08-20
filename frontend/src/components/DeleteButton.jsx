@@ -1,7 +1,7 @@
 import "./DeleteButton.css";
 import { MdDeleteOutline } from "react-icons/md";
 
-const DeleteButton = ({ onDelete, disabled }) => {
+const DeleteButton = ({ onDelete }) => {
   const handleClick = () => {
     if (window.confirm("Are you sure you want to delete this?")) {
       onDelete();
@@ -12,7 +12,6 @@ const DeleteButton = ({ onDelete, disabled }) => {
     <button
       className="delete-button"
       onClick={handleClick}
-      disabled={disabled}
       aria-label="Delete"
       type="button"
     >
