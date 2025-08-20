@@ -7,6 +7,8 @@ import json
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.forms.models import model_to_dict
+from ..lib.token import generate_token, token_required
+
 
 from ..models.user import User
 
@@ -54,3 +56,39 @@ def signup_user(request):
         return JsonResponse({'user': model_to_dict(user, fields=['first_name', 'last_name', 'email'])}, status=201)
     except KeyError:
         return JsonResponse({'error': "All fields are required"}, status=400)
+
+@token_required
+@csrf_exempt
+def get_users(request):
+    """
+    Gets all users
+    """
+
+    if request.method == 'GET':
+        try:
+
+            users = User.objects.all()
+
+            user_list = []
+            for user in users:
+
+                user_dict = {
+                    'id': user.id,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'profile_pic': user.profile_pic,
+                }
+                
+                user_list.append(user_dict)
+
+            user_id = request.user_id
+            token = generate_token(user_id)
+
+            return JsonResponse({'users': user_list, 'token': token})
+
+        except Exception as e:
+            return JsonResponse({'error': 'Failed to retrieve users'}, status=500)
+    
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+        

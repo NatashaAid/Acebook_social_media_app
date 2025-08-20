@@ -1,8 +1,7 @@
 from django.urls import path
 from .views.posts import posts, single_post
-from .views.users import create_user, signup_user
+from .views.users import create_user, signup_user, get_users
 from .views.posts import posts, like_unlike_post
-from .views.users import create_user
 from .views.authentication import create_token, protected_endpoint
 from .views.comments import comments, delete_comment_by_id
 from .views.friend_request import friend_request
@@ -12,6 +11,7 @@ from .views.friend_request import friend_request
 urlpatterns = [
     path('posts', posts),
     path('users', create_user),
+    path('users/all', get_users),
     path('signup', signup_user),
     path('login', create_token),
     path('protected', protected_endpoint),
