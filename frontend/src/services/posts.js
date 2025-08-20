@@ -127,3 +127,7 @@ export async function DeletePost(postId, token) {
   }
   return await response.json();
 }
+export const createComment = async (postId, Text, token) => {
+
+  console.log("Making a real API call would happen here!");
+};
