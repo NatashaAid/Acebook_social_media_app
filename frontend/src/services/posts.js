@@ -115,6 +115,18 @@ export async function unlikePost(postId, token) {
   return data.like_count;
 }
 
+export async function DeletePost(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (response.status !== 200) {
+    throw new Error("Failed to delete post");
+  }
+  return await response.json();
+}
 export const createComment = async (postId, Text, token) => {
 
   console.log("Making a real API call would happen here!");
