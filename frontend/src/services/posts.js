@@ -114,3 +114,15 @@ export async function unlikePost(postId, token) {
   const data = await response.json();
   return data.like_count;
 }
+
+export async function getComments(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/comments`, {
+    headers: { 
+      Authorization: `Bearer ${token}` },
+  });
+  if (response.status !== 200) {
+    throw new Error(`Failed to fetch comments: ${response.status}`);
+  }
+  const data = await response.json();
+  return data; 
+}
