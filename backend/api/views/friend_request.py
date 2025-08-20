@@ -1,4 +1,3 @@
-     
 import json
 
 from django.views.decorators.csrf import csrf_exempt
@@ -11,40 +10,60 @@ from ..models.friend_request import FriendRequest
 @token_required
 @csrf_exempt
 def friend_request(request, user_id):
-    """Handle POST (create friend request) requests"""
-        
-    try:
-        body =json.loads(request.body.decode("utf-8"))
-        receiver_id = body.get("receiver_id")
+    """Handle POST (create friend request) requests and GET(friend requests)"""
+    if request.method=="POST":     
+        try:
+            body =json.loads(request.body.decode("utf-8"))
+            receiver_id = body.get("receiver_id")
 
-        if not receiver_id:
-            return JsonResponse({"error": "receiver_id is required"}, status =400)
+            if not receiver_id:
+                return JsonResponse({"error": "receiver_id is required"}, status =400)
+                
+            receiver =User.objects.get(id= receiver_id)
+            requestor = User.objects.get(id=request.user_id)
+
+            if FriendRequest.objects.filter(requestor = requestor, receiver =receiver).exists():
+                return JsonResponse({"error" : "Friend request already exists"}, status =400)
+            if receiver.id == requestor.id:
+                return JsonResponse({"error": "You cannot send a friend request to yourself"}, status=400)
             
-        receiver =User.objects.get(id= receiver_id)
-        requestor = User.objects.get(id=request.user_id)
-
-        if FriendRequest.objects.filter(requestor = requestor, receiver =receiver).exists():
-            return JsonResponse({"error" : "Friend request already exists"}, status =400)
-        if receiver.id == requestor.id:
-            return JsonResponse({"error": "You cannot send a friend request to yourself"}, status=400)
-        
-        
-        
-        friend_request= FriendRequest.objects.create(
-            requestor=requestor,
-            receiver=receiver
-            )
             
+            
+            friend_request= FriendRequest.objects.create(
+                requestor=requestor,
+                receiver=receiver
+                )
+                
 
-        data = {
-            "id": friend_request.id,
-            "requestor": model_to_dict(requestor, fields=["id", "first_name", "last_name", "email"]),
-            "receiver": model_to_dict(receiver, fields=["id", "first_name", "last_name", "email"]),
-            "status": friend_request.status,
-            "created_at": friend_request.created_at.isoformat(),
-            }
+            data = {
+                "id": friend_request.id,
+                "requestor": model_to_dict(requestor, fields=["id", "first_name", "last_name", "email"]),
+                "receiver": model_to_dict(receiver, fields=["id", "first_name", "last_name", "email"]),
+                "status": friend_request.status,
+                "created_at": friend_request.created_at.isoformat(),
+                }
 
-        token = generate_token(request.user_id)
-        return JsonResponse({"friend_request": data,'message':'Friend request sent' ,"token": token}, status =201)
-        
-    except User.DoesNotExist: return JsonResponse({"error": "User not found"}, status =404)
+            token = generate_token(request.user_id)
+            return JsonResponse({"friend_request": data,'message':'Friend request sent' ,"token": token}, status =201)
+            
+        except User.DoesNotExist: return JsonResponse({"error": "User not found"}, status =404)
+
+    
+    elif request.method == "GET":
+        try:
+            current_user = User.objects.get(id=request.user_id)
+
+            friend_requests = FriendRequest.objects.filter(receiver=current_user)
+
+            friends_request_data =[]
+            for fr in friend_requests:
+                friends_request_data.append({
+                    "id":fr.id,
+                    "requestor": model_to_dict(fr.requestor, fields=["id", "first_name", "last_name", "email"]),
+                    "status": fr.status,
+                    "created_at": fr.created_at.isoformat(),
+
+                })
+            token = generate_token(request.user_id)
+            return JsonResponse({"friend_requests": friends_request_data, "token":token}, status=200)
+        except User.DoesNotExist: return JsonResponse({"error": "User not found"}, status =404)
