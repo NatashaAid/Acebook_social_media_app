@@ -34,3 +34,26 @@ header {
 .custom-link:hover {
   color: purple !important;
 }
+.like-button {
+  transition: all 0.2s ease;
+}
+
+.like-button:hover {
+  transition: fill 0.3s ease;
+}
+
+.like-button:hover svg {
+  fill: #4c1d95 !important;
+  color: #4c1d95 !important;
+}
+
+.comment-icon {
+  color: gray;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  margin-bottom: 3px;
+}
+
+.comment-icon:hover {
+  color: purple;
+}

@@ -33,7 +33,9 @@ def posts(request):
 
         post_list = []
         for post in posts:
-            post_dict = model_to_dict(post, exclude=['likes'])
+
+            post_dict = model_to_dict(post, exclude=["likes"])
+
             post_dict['user'] = {
             'id': post.user.id,
             'first_name': post.user.first_name,
