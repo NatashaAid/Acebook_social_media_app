@@ -6,6 +6,7 @@ import PostCard from "../../components/PostCard";
 
 import CreateCommentForm from "../../components/CreateCommentForm";
 import CommentList from "../../components/CommentList";
+import { DeletePost } from "../../services/posts";
 
 export function SinglePostPage() {
   const { postId } = useParams();
@@ -46,10 +47,20 @@ export function SinglePostPage() {
   if (loading) {
     return <h1>Loading.....</h1>;
   }
+
+  const handleDeletePost = async () => {
+  try {
+    await DeletePost(post.id, token);
+    navigate("/posts");
+  } 
+  catch (error) {
+    console.error("Failed to delete post:", error);
+  }
+};
   return (
     <>
       <div className="feed" role="feed">
-        {post && <PostCard post={post} />}
+        {post && (<PostCard post={post} onDelete={handleDeletePost} />)}
       </div>
 
       {post && (

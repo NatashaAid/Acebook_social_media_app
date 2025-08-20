@@ -10,7 +10,7 @@ import DeleteButton from "./DeleteButton";
 import { DeletePost } from "../services/posts";
 
 
-const PostCard = ({ post, setPosts }) => {
+const PostCard = ({ post, setPosts, onDelete }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
@@ -32,6 +32,9 @@ const PostCard = ({ post, setPosts }) => {
   };
 
   const handleDeletePost = async () => {
+    if (onDelete) {
+      await onDelete(post.id);
+    }
   try {
     await DeletePost(post.id, token);
     if (setPosts) {
