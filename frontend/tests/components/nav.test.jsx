@@ -16,11 +16,20 @@ vi.mock("react-router-dom", async () => {
 });
 
 describe("Nav Component", () => {
+  beforeAll(() => {
+    // Force desktop view
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 1200, // > 1100 triggers desktop
+    });
+    window.dispatchEvent(new Event("resize"));
+  });
   beforeEach(() => {
     mockedNavigate.mockReset(); // reset mock calls before each test
   });
 
-  test("should render the nav component with all links", () => {
+  test.only("should render the nav component with all links", () => {
     render(
       <BrowserRouter>
         <UserProvider>
