@@ -115,3 +115,7 @@ export async function unlikePost(postId, token) {
   return data.like_count;
 }
 
+export const createComment = async (postId, Text, token) => {
+
+  console.log("Making a real API call would happen here!");
+};
