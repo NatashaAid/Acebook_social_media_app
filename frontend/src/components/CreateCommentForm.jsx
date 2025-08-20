@@ -1,5 +1,5 @@
 import { useState } from "react";
-// import { createComment } from "../services/posts";
+import { createComment } from "../services/posts";
 
 function CreateCommentForm({ postId, onCommentSubmitted }) {
   // export function CreateCommentForm() {
