@@ -1,10 +1,10 @@
 import PostCard from "./PostCard";
 
-const PostList = ({ posts }) => {
+const PostList = ({ posts, setPosts }) => {
   return (
     <ul>
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} setPosts={setPosts} />
       ))}
     </ul>
   );
