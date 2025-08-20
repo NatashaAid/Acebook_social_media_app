@@ -3,6 +3,7 @@ import profileIcon from "../assets/profileIcon.jpg";
 import LikeButton from "./LikeButton";
 import { useState } from "react";
 import { likePost, unlikePost } from "../services/posts";
+import { MessageCircle, MessageSquare, MessagesSquare } from "lucide-react";
 
 const PostCard = ({ post }) => {
   const navigate = useNavigate();
@@ -155,16 +156,16 @@ const PostCard = ({ post }) => {
       >
         <div onClick={() => navigate(`/posts/${post.id}`)} className="mb-3">
           <p
-            className="has-text-weight-semibold mb-0 has-text-left p-0"
+            className="has-text-weight-semibold mb-0 has-text-left p-0 is-size-6"
             style={{ color: "#7B3FBF" }}
           >
             {post.user.first_name} {post.user.last_name}
           </p>
           <p
-            className="is-size-7 has-text-black mb-0 has-text-left p-0"
+            className="is-size-9 has-text-black mb-0 has-text-left p-0"
             style={{ color: "#a0a0a0" }}
           >
-            {new Date(post.published_date).toLocaleString()}
+            {new Date(post.published_date).toLocaleDateString()}
           </p>
           <p className="mb-3 has-text-black has-text-left p-0">{post.text}</p>
 
@@ -194,7 +195,7 @@ const PostCard = ({ post }) => {
             {likes} {likes === 1 ? "Like" : "Likes"}
           </p>
         </div>
-
+        {/* 
         <div className="buttons">
           <LikeButton liked={liked} onLike={handleLike} />
           <button
@@ -208,6 +209,36 @@ const PostCard = ({ post }) => {
           >
             Comment
           </button>
+        </div> */}
+        <div
+          className="buttons"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            margin: "0",
+            padding: "0",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <LikeButton liked={liked} onLike={handleLike} />
+          </div>
+          {/* <button
+            onClick={() => navigate(`/posts/${post.id}`)}
+            className="button is-small"
+            style={{
+              backgroundColor: "#c0c0c0",
+              color: "#3d3a3aff",
+              border: "none",
+              marginTop: "0.5rem",
+            }}
+          >
+            Comment
+          </button> */}
+          <MessageSquare
+            className="comment-icon"
+            onClick={() => navigate(`/posts/${post.id}`)}
+          />
         </div>
       </div>
     </li>
