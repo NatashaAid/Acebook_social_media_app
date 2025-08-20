@@ -1,11 +1,11 @@
 import createFetchMock from "vitest-fetch-mock";
 import { beforeEach, describe, expect, vi } from "vitest";
-import { getFriendRequests } from "../../src/services/friend_request";
+import { getFriendRequests, sendFriendRequest } from "../../src/services/friends";
 
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
-// Mock fetch function
+
 createFetchMock(vi).enableMocks();
 
 describe("friend_request service", () => {
@@ -63,4 +63,75 @@ describe("friend_request service", () => {
         expect(data).toEqual(mockData);
         });
     });
+
+  
+    describe("sendFriendRequest", () => {
+        test("sends a POST request with the correct body and headers", async () => {
+        fetch.mockResponseOnce(
+            JSON.stringify({ message: "Friend request sent", friend_request: {} }),
+            { status: 201 }
+        );
+
+        const token = "testToken";
+        const user_id = 1;
+        const receiver_id = 2;
+
+        await sendFriendRequest(token, user_id, receiver_id);
+
+        const fetchArguments = fetch.mock.lastCall;
+        const url = fetchArguments[0];
+        const options = fetchArguments[1];
+
+        expect(url).toEqual(`${BACKEND_URL}/users/${user_id}/friend-requests`);
+        expect(options.method).toBe("POST");
+        expect(options.headers["Authorization"]).toBe(`Bearer ${token}`);
+        });
+
+        test("throws an error if unauthorized (401)", async () => {
+        fetch.mockResponseOnce(JSON.stringify({ error: "Unauthorized" }), {
+            status: 401,
+        });
+
+        await expect(sendFriendRequest("badToken", 1, 2)).rejects.toThrow(
+            "Unauthorized — please log in again."
+        );
+        });
+
+        test("throws an error if user not found (404)", async () => {
+        fetch.mockResponseOnce(JSON.stringify({ error: "Not found" }), {
+            status: 404,
+        });
+
+        await expect(sendFriendRequest("testToken", 1, 2)).rejects.toThrow(
+            "User with ID 1 not found"
+        );
+        });
+
+        test("throws an error if status not 201", async () => {
+        fetch.mockResponseOnce(
+            JSON.stringify({ error: "Bad Request" }),
+            { status: 400 }
+        );
+
+        await expect(sendFriendRequest("testToken", 1, 2)).rejects.toThrow(
+            "Failed to send friend request: 400"
+        );
+        });
+
+        test("returns data if request is successful", async () => {
+        const mockData = { message: "Friend request sent", token: "newToken" };
+
+        fetch.mockResponseOnce(JSON.stringify(mockData), { status: 201 });
+
+        const result = await sendFriendRequest("testToken", 1, 2);
+
+        expect(result).toEqual(mockData);
+        });
     });
+    });
+
+
+    
+
+
+    
