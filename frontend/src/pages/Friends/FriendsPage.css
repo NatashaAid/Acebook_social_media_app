@@ -1,0 +1,14 @@
+.custom-friends-button {
+  transition: color 0.3s ease;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.custom-friends-button {
+  color: rgb(165, 165, 165);
+  transition: color 0.3s ease;
+}
+
+.custom-friends-button:hover {
+  color: rgb(108, 4, 136);
+}
