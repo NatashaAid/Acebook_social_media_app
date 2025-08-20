@@ -137,3 +137,112 @@ def test_invalid_receiver_id():
     assert response.status_code == 404
     assert response.json().get('error') == 'User not found'
 
+@pytest.mark.django_db
+def test_get_all_fr_succesfully():
+    client =Client()
+
+    user1 = User.objects.create(
+    first_name="jane",
+    last_name="doe",
+    email="jane@example.com",
+    password="testpassword"
+    )
+
+    user2 = User.objects.create(
+    first_name="john",
+    last_name="doe",
+    email="john@example.com",
+    password="testpassword"
+    )
+
+    token=generate_token(user1.id)
+
+    FriendRequest.objects.create(requestor= user2, receiver=user1)# user2 sends request to user1
+
+    response = client.get(f'/api/users/{user1.id}/friend-requests',
+    HTTP_AUTHORIZATION = f'Bearer {token}')
+
+
+    assert response.status_code ==200
+    assert len(response.json()["friend_requests"]) == 1
+    assert response.json()["friend_requests"][0]["requestor"]["id"] == user2.id
+
+
+@pytest.mark.django_db
+def test_get_fr_no_friends():
+    client= Client()
+
+    user1 = User.objects.create(
+    first_name="jane",
+    last_name="doe",
+    email="jane@example.com",
+    password="testpassword"
+    )
+
+    token=generate_token(user1.id)
+    response = client.get(f'/api/users/{user1.id}/friend-requests',
+    HTTP_AUTHORIZATION = f'Bearer {token}')
+
+    assert response.status_code ==200
+    assert len(response.json()["friend_requests"]) == 0
+    assert "friend_requests" in response.json()
+
+
+@pytest.mark.django_db
+def test_get_fr_no_requests():
+    client= Client()
+
+    user1 = User.objects.create(
+    first_name="jane",
+    last_name="doe",
+    email="jane@example.com",
+    password="testpassword"
+    )
+
+    token=generate_token(user1.id)
+    response = client.get(f'/api/users/{user1.id}/friend-requests',
+    HTTP_AUTHORIZATION = f'Bearer {token}')
+
+    assert response.status_code ==200
+    assert len(response.json()["friend_requests"]) == 0
+    assert "friend_requests" in response.json()
+
+
+@pytest.mark.django_db
+def test_multiple_friend_requests_returned():
+    client = Client()
+
+
+    user1 = User.objects.create(
+    first_name="jane",
+    last_name="doe",
+    email="jane@example.com",
+    password="testpassword"
+    )
+
+    user2 = User.objects.create(
+    first_name="john",
+    last_name="doe",
+    email="john@example.com",
+    password="testpassword"
+    )
+
+    user3 = User.objects.create(
+    first_name="joe",
+    last_name="doe",
+    email="joe@example.com",
+    password="testpassword"
+    )
+
+
+    fr1 = FriendRequest.objects.create(requestor=user2, receiver=user1)
+    fr2 = FriendRequest.objects.create(requestor=user3, receiver=user1)
+
+    token = generate_token(user1.id)
+    response = client.get(f'/api/users/{user1.id}/friend-requests', HTTP_AUTHORIZATION=f'Bearer {token}')
+
+    assert response.status_code ==200
+    assert len(response.json()["friend_requests"]) == 2
+    assert "friend_requests" in response.json()
+ 
+
