@@ -10,7 +10,8 @@ export function FeedPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const { isLoggedIn, token, logoutUser, initialized } = useUser();
+  const { isLoggedIn, token, logoutUser, initialized, user } = useUser();
+  console.log(user);
 
   useEffect(() => {
     const fetchPosts = async () => {

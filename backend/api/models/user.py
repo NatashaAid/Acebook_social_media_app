@@ -17,7 +17,7 @@ This module contains the User model for the database.
 
 
 from django.db import models
-
+from cloudinary.models import CloudinaryField
 
 
 class User(models.Model):
@@ -25,7 +25,7 @@ class User(models.Model):
     last_name = models.CharField(max_length=50)    
     email = models.EmailField(max_length=50, unique=True)
     password = models.CharField(max_length=100) 
-    profile_pic = models.TextField(blank=True, null=True)
+    profile_pic = CloudinaryField('image', blank=True, null=True) 
     bio = models.TextField(blank=True, null=True)
 
     friends = models.ManyToManyField('self', symmetrical=True, blank=True)

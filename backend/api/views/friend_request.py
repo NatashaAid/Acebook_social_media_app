@@ -59,7 +59,7 @@ def friend_request(request, user_id):
             for fr in friend_requests:
                 friends_request_data.append({
                     "id":fr.id,
-                    "requestor": model_to_dict(fr.requestor, fields=["id", "first_name", "last_name", "email"]),
+                    "requestor": model_to_dict(fr.requestor, fields=["id", "first_name", "last_name", "email", "profile_pic"]),
                     "status": fr.status,
                     "created_at": fr.created_at.isoformat(),
 
