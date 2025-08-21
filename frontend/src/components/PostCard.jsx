@@ -4,17 +4,18 @@ import LikeButton from "./LikeButton";
 import { useState } from "react";
 import { likePost, unlikePost } from "../services/posts";
 
-import { MessageCircle, MessageSquare, MessagesSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 
 import DeleteButton from "./DeleteButton";
 import { deletePost } from "../services/posts";
-
 
 const PostCard = ({ post, setPosts, onDelete }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
-  const [liked, setLiked] = useState(post.liked_by_user_ids?.includes(post.user.id) || false);
+  const [liked, setLiked] = useState(
+    post.liked_by_user_ids?.includes(post.user.id) || false
+  );
   const userStr = localStorage.getItem("user");
   const user = userStr ? JSON.parse(userStr) : null;
   const showDelete = user && user.id === post.user.id;
@@ -35,16 +36,16 @@ const PostCard = ({ post, setPosts, onDelete }) => {
     if (onDelete) {
       await onDelete(post.id);
     }
+
   try {
     await deletePost(post.id, token);
     if (setPosts) {
       setPosts(prev => prev.filter(p => p.id !== post.id));
+    } catch (error) {
+      console.error("Failed to delete post:", error);
+
     }
-  } 
-  catch (error) {
-    console.error("Failed to delete post:", error);
-  }
-};
+  };
 
   return (
     // <li
@@ -262,8 +263,7 @@ const PostCard = ({ post, setPosts, onDelete }) => {
             onClick={() => navigate(`/posts/${post.id}`)}
           />
 
-          {showDelete && (<DeleteButton onDelete={handleDeletePost} />)}
-
+          {showDelete && <DeleteButton onDelete={handleDeletePost} />}
         </div>
       </div>
     </li>

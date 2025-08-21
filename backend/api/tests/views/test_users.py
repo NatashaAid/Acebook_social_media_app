@@ -3,7 +3,8 @@ import pytest
 from django.test import Client
 from api.models.user import User
 from api.lib.token import generate_token
-
+import json
+# from django.core.files.uploadedfile import SimpleUploadedFile
 
 def generate_token_test(user_id):
     return generate_token(user_id)
@@ -160,4 +161,114 @@ def test_get_all_users_empty_database_only_authenticated_user():
     assert response.status_code == 200
     assert len(response.json()['users']) == 1
 
+
+@pytest.mark.django_db
+def test_update_user_bio_success():
+    user = User.objects.create(
+        first_name="Bob",
+        last_name="Duncan",
+        email="Bob@email.com",
+        password="password123."
+    )
+    token = generate_token(user.id)
+    client = Client()
+    response = client.patch(
+        f"/api/users/{user.id}/edit-profile",
+        {"bio": "welcome to my page"}, content_type="application/json",
+        HTTP_AUTHORIZATION=f"Bearer {token}"
+    )
+    assert response.status_code == 200
+    assert response.json()['user']['bio'] == "welcome to my page"
+
+
+# @pytest.mark.django_db
+# def test_update_user_profile_picture():
+#     user = User.objects.create(
+#         first_name="Bob",
+#         last_name="Duncan",
+#         email="Bob@email.com",
+#         password="password123."
+#     )
+#     token = generate_token(user.id)
+#     client = Client()
+#     img = SimpleUploadedFile('image.jpg', b'file_content', content_type='image/jpg')
+
+#     response = client.patch(
+#         f"/api/users/{user.id}/edit-profile",
+#         {"profile_pic": img}, content_type="multipart/form-data",
+#         HTTP_AUTHORIZATION=f"Bearer {token}"
+#     )
+#     assert response.status_code == 200
+#     assert response.json()['user']['profile_pic'] is not None
+
+# This test is skipped because Django test doesnt support testing PATCH requests with multipart/form-data (image upload for profile pictures) 
+
+@pytest.mark.django_db
+def test_update_profile_unauthenticated():
+    '''test for unauthenticated user profile update'''
+    client = Client()
+    response = client.patch("/api/users/1/edit-profile", 
+    ({"bio": "welcome to my page"}), content_type="application/json")
+    assert response.status_code == 401
+
+
+
+@pytest.mark.django_db
+def test_update_profile_invalid_user():
+    '''test for invalid user updating profile'''
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword")
+    token = generate_token(40404) # token generated for non-existent user id
+    response = client.patch("/api/users/40404/edit-profile",
+    ({"bio": "welcome to my page"}), content_type="application/json",
+    HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert response.status_code == 404
+    assert response.json()['error'] == 'User not found'
+
+
+@pytest.mark.django_db
+def test_update_profile_unauthorized_user():
+    '''test for user trying to edit another user's profile'''
+    client = Client()
+    user1 = User.objects.create(
+        first_name="jane",
+        last_name="doe",
+        email="jane@example.com",
+        password="Password123."
+    )
+    user2 = User.objects.create(
+        first_name="bob",
+        last_name="smith",
+        email="bob@example.com",
+        password="Password123."
+    )
+    token = generate_token(user2.id) # Token for user2
+    response = client.patch(
+        f"/api/users/{user1.id}/edit-profile", #user1 trying to update user2's profile
+        {"bio": "unauthorized update"}, content_type="application/json",
+        HTTP_AUTHORIZATION=f"Bearer {token}"
+    )
+    assert response.status_code == 403
+    assert response.json()['error'] == 'Unauthorized user'
+
+
+@pytest.mark.django_db
+def test_update_user_bio_empty_or_too_long():
+    user = User.objects.create(
+        first_name="Bob",
+        last_name="Duncan",
+        email="Bob@email.com",
+        password="password123."
+    )
+    token = generate_token(user.id)
+    client = Client()
+
+    # Tests empty bio
+    response = client.patch(f"/api/users/{user.id}/edit-profile", {"bio": ""}, content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert response.status_code == 400
+    assert response.json()['error'] == 'Bio must be between 1 and 200 characters'
 

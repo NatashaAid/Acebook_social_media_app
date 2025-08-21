@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-
 import HeaderComponent from "../../src/components/HeaderComponent";
 import { BrowserRouter } from "react-router-dom";
 import { UserProvider } from "../../src/context/UserContext";

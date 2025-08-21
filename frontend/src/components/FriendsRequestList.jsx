@@ -1,43 +1,22 @@
+import { useEffect, useState } from "react";
 import FriendCard from "./FriendCard";
+import { useUser } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
+import { getFriendRequests } from "../services/friends";
 
-const FriendsRequest = () => {
-  const friends = [
-    {
-      firstName: "Alice",
-      lastName: "Johnson",
-      image: "https://randomuser.me/api/portraits/women/1.jpg",
-    },
-    {
-      firstName: "Bob",
-      lastName: "Smith",
-      image: "https://randomuser.me/api/portraits/men/2.jpg",
-    },
-    {
-      firstName: "Clara",
-      lastName: "Davis",
-      image: "https://randomuser.me/api/portraits/women/3.jpg",
-    },
-    {
-      firstName: "David",
-      lastName: "Nguyen",
-      image: "https://randomuser.me/api/portraits/men/4.jpg",
-    },
-    {
-      firstName: "Ella",
-      lastName: "Martinez",
-      image: "https://randomuser.me/api/portraits/women/5.jpg",
-    },
-  ];
+const FriendsRequest = ({ friendRequestsList }) => {
   return (
     <ul
       style={{
         maxHeight: "500px",
         overflowY: "auto",
         paddingRight: "1rem",
+        scrollbarWidth: "thin !important",
+        scrollbarColor: "#8b45c1 #f1f1f1 !important",
       }}
     >
-      {friends.map((friend) => (
-        <FriendCard key={friend.firstName} friend={friend} requests={true} />
+      {friendRequestsList.map((friend) => (
+        <FriendCard key={friend.id} friend={friend.requestor} requests={true} />
       ))}
     </ul>
   );

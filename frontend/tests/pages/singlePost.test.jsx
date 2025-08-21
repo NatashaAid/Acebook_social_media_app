@@ -17,6 +17,7 @@ const navigateMock = vi.fn();
 // Mock getSinglePost service
 vi.mock("../../src/services/posts", () => ({
   getSinglePost: vi.fn(),
+  getComments: vi.fn().mockResolvedValue({ comments: [] }),
 }));
 
 // Clear localStorage before each test

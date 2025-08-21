@@ -30,83 +30,78 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
   }
 
   return (
-    <div
-      style={{
-        marginTop: "1rem",
-        marginBottom: "2rem",
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.5rem",
-        width: "100%",
-        maxWidth: "600px",
-        marginLeft: "auto",
-        marginRight: "auto",
-        padding: "0 1rem",
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          alignItems: "center",
-        }}
-      >
-        <input
-          type="text"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder="Write a comment..."
-          style={{
-            flex: 1,
-            padding: "0.5rem 1rem",
-            borderRadius: "20px",
-            border: "1px solid #c0c0c0",
-            outline: "none",
-            fontSize: "0.95rem",
-            transition: "border 0.2s",
-            minWidth: "0", // prevents input from overflowing in flex
-          }}
-          onFocus={(e) => (e.target.style.border = "1px solid #7B3FBF")}
-          onBlur={(e) => (e.target.style.border = "1px solid #c0c0c0")}
-        />
-        <button
-          type="submit"
-          disabled={isLoading}
-          style={{
-            padding: "0.5rem 1.2rem",
-            borderRadius: "20px",
-            border: "none",
-            backgroundColor: "#7B3FBF",
-            color: "#fff",
-            cursor: isLoading ? "not-allowed" : "pointer",
-            fontWeight: "600",
-            transition: "background-color 0.2s",
-            whiteSpace: "nowrap",
-          }}
-          onMouseOver={(e) =>
-            !isLoading && (e.currentTarget.style.backgroundColor = "#9c5fd1")
-          }
-          onMouseOut={(e) =>
-            !isLoading && (e.currentTarget.style.backgroundColor = "#7B3FBF")
-          }
-        >
-          {isLoading ? "Submitting..." : "Submit"}
-        </button>
-      </form>
+   <>
       {error && (
         <p
+          id="message"
+          className="has-text-danger has-text-left"
           style={{
-            color: "red",
-            fontSize: "0.85rem",
-            marginTop: "0.25rem",
-            textAlign: "center",
+            width: "100%",
+            maxWidth: "65rem",
+            marginTop: "-4rem",
+            fontWeight: "500",
+            color: "#b4004e", // Error red
+
           }}
         >
           {error}
         </p>
       )}
-    </div>
+
+      <div>
+        <form
+          onSubmit={handleSubmit}
+          className="box is-flex is-align-items-center"
+          style={{
+            width: "100%",
+            maxWidth: "65rem",
+            margin: "1rem auto",
+            marginBottom: "5rem",
+            padding: "1.5rem",
+            backgroundColor: "#fafafa", // Light white-silver
+            borderRadius: "0 0 8px 8px",
+            border: "1px solid #c0c0c0", // Silver border
+            borderTop: "0px",
+            borderRight: "0px",
+            borderLeft: "0px",
+            boxShadow: "0 7px 3px rgba(0, 0, 0, 0.1)",
+            color: "#333333",
+            gap: "1rem",
+          }}
+        >
+          <input
+            className="input is-flex-grow-1"
+            type="text"
+            value={comment}
+            onChange={handleCommentChange}
+            placeholder="Write a comment..."
+            style={{
+              borderColor: "#8b45c1", // Purple
+              backgroundColor: "#ffffff", // White
+              color: "#4a4a4a", // Grey text
+              boxShadow: "0 0 0 0.125em rgba(139, 69, 193, 0.1)", // Soft glow
+            }}
+          />
+
+          <button
+            type="submit"
+            className="button"
+            disabled={isLoading}
+            style={{
+              backgroundColor: "#8b45c1", // Purple
+              color: "white",
+              border: "none",
+              minWidth: "7rem",
+              fontWeight: 500,
+              transition: "background-color 0.3s",
+            }}
+          >
+            {isLoading ? "Submitting..." : "Submit"}
+          </button>
+        </form>
+      </div>
+    </>
+
   );
 }
 

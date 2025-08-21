@@ -3,17 +3,20 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { getSinglePost, deletePost } from "../../services/posts";
 import PostCard from "../../components/PostCard";
-
-import CreateCommentForm from "../../components/CreateCommentForm";
 import CommentList from "../../components/CommentList";
 
+import CreateCommentForm from "../../components/CreateCommentForm";
+
+import CommentList from "../../components/CommentList";
 
 export function SinglePostPage() {
   const { postId } = useParams();
   const [post, setPost] = useState(null);
   const [refreshComments, setRefreshComments] = useState(false);
   const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
+
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -30,6 +33,7 @@ export function SinglePostPage() {
         setLoading(false);
       });
   }, [navigate, postId]);
+
 
   const token = localStorage.getItem("token");
   if (!token) {
@@ -54,6 +58,7 @@ export function SinglePostPage() {
     return <h1>Loading.....</h1>;
   }
 
+
   return (
     <>
       <div className="feed" role="feed">
@@ -67,7 +72,10 @@ export function SinglePostPage() {
         />
       )}
 
+
+      
       {post && <CommentList postId={post.id} refreshFlag={refreshComments} />}
+
     </>
   );
 }

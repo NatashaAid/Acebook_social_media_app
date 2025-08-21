@@ -115,7 +115,9 @@ export async function unlikePost(postId, token) {
   return data.like_count;
 }
 
+
 export async function deletePost(postId, token) {
+
   const response = await fetch(`${BACKEND_URL}/posts/${postId}`, {
     method: "DELETE",
     headers: {
@@ -127,6 +129,7 @@ export async function deletePost(postId, token) {
   }
   return await response.json();
 }
+
 
 // COMMENTS
 export const createComment = async (postId, text, token) => {
@@ -183,4 +186,6 @@ export const deleteComment = async (postId, commentId, token) => {
   }
 
   return await response.json();
+
 };
+

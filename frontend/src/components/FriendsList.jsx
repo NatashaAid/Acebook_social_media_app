@@ -1,33 +1,47 @@
+import { useEffect, useState } from "react";
+import { useUser } from "../context/UserContext";
+import { getAllFriends } from "../services/friends";
 import FriendCard from "./FriendCard";
+import { useNavigate } from "react-router-dom";
 
 const FriendsList = () => {
-  const friends = [
-    {
-      firstName: "Alice",
-      lastName: "Johnson",
-      image: "https://randomuser.me/api/portraits/women/1.jpg",
-    },
-    {
-      firstName: "Bob",
-      lastName: "Smith",
-      image: "https://randomuser.me/api/portraits/men/2.jpg",
-    },
-    {
-      firstName: "Clara",
-      lastName: "Davis",
-      image: "https://randomuser.me/api/portraits/women/3.jpg",
-    },
-    {
-      firstName: "David",
-      lastName: "Nguyen",
-      image: "https://randomuser.me/api/portraits/men/4.jpg",
-    },
-    {
-      firstName: "Ella",
-      lastName: "Martinez",
-      image: "https://randomuser.me/api/portraits/women/5.jpg",
-    },
-  ];
+  const { user, initialized, token } = useUser();
+  const [friendsList, setFriendsList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setLoading(true);
+
+    async function fetchAllFriends() {
+      try {
+        const data = await getAllFriends(token, user.id);
+        localStorage.setItem("token", data.token);
+
+        setFriendsList(data.friends);
+      } catch (error) {
+        console.log(error.message);
+        if (error.message.includes("Unauthorized — please log in again.")) {
+          navigate("/");
+        } else {
+          setError("Failed to fetch friends. Please try again.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (!initialized) return;
+
+    if (!user || !token) {
+      navigate("/");
+      return;
+    }
+
+    fetchAllFriends();
+  }, [initialized, token, user, navigate]);
+  console.log(friendsList);
 
   return (
     <ul
@@ -37,7 +51,7 @@ const FriendsList = () => {
         paddingRight: "1rem",
       }}
     >
-      {friends.map((friend) => (
+      {friendsList.map((friend) => (
         <FriendCard key={friend.firstName} friend={friend} requests={false} />
       ))}
     </ul>
