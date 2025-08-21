@@ -8,6 +8,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.forms.models import model_to_dict
 from ..lib.token import generate_token, token_required
+import cloudinary.uploader
+
 
 
 from ..models.user import User
@@ -92,4 +94,45 @@ def get_users(request):
     
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
-        
+
+
+@token_required
+@csrf_exempt
+def update_user_profile_pic(request, user_id):
+    """
+    This updates the user's profile pic in the database.
+    """
+
+    if request.method in ['PATCH', 'POST']:
+
+        # data = json.loads(request.body)
+        try:
+            if request.user_id != int(user_id):
+                return JsonResponse({'error': 'You can only update your own profile'}, status=403)
+            
+            user = User.objects.get(id=request.user_id)
+
+            if 'profile_pic' not in request.FILES:
+                return JsonResponse({'error': 'No image file provided'}, status=400)
+            
+            profile_pic_file = request.FILES['profile_pic']
+
+            upload_result = cloudinary.uploader.upload(profile_pic_file)
+            image_url = upload_result['secure_url']
+
+            user.profile_pic = image_url
+            user.save()
+
+            # print("FILES:", request.FILES)
+            # print("POST:", request.POST)
+
+            user_data = model_to_dict(user)
+            user_data['profile_pic'] = user.profile_pic
+            return JsonResponse({'user': user_data}, status=200)
+
+
+                
+        except User.DoesNotExist:
+            return JsonResponse({'error': 'User not found.'}, status=404)
+    else:
+        return JsonResponse({'error': 'Method not allowed'}, status=405)    
