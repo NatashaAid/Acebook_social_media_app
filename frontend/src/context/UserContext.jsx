@@ -48,13 +48,19 @@ export const UserProvider = ({ children }) => {
     setToken(null);
   };
 
+  const updateUser = (updatedUserData) => {
+  setUser(updatedUserData);
+  localStorage.setItem('user', JSON.stringify(updatedUserData));
+  };
+
   return (
     <UserContext.Provider
-      value={{ user, token, isLoggedIn, loginUser, logoutUser, initialized }}
+      value={{ user, token, isLoggedIn, loginUser, logoutUser, initialized, updateUser }}
     >
       {children}
     </UserContext.Provider>
   );
+  
 };
 
 export const useUser = () => useContext(UserContext);
