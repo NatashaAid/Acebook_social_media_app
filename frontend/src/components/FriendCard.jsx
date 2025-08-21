@@ -78,7 +78,7 @@ const FriendCard = ({ friend, requests }) => {
             borderRadius: "0.75rem",
             padding: "0.5rem 1rem",
             fontWeight: "500",
-            fontSize: "0.875rem",
+            fontSize: "0.690rem",
             transition: "all 0.3s ease",
             boxShadow: "0 2px 8px rgba(108, 117, 125, 0.3)",
           }}

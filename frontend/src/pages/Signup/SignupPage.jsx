@@ -2,18 +2,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { signup } from "../../services/authentication";
-import "./SignupPage.css"
-
-
+import "./SignupPage.css";
 
 export function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [firstName, setFirstName]= useState("")
-  const [lastName, setLastName]= useState("")
-  const [confirmPassword, setConfirmPassword] =useState("")
-  const [message, setMessage]=useState("")
-  const [messageColor, setMessageColor]=useState("")
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [messageColor, setMessageColor] = useState("");
   const navigate = useNavigate();
 
   function validateEmail(email) {
@@ -25,56 +23,53 @@ export function SignupPage() {
     const regex = /^[a-zA-Z\s'-]+$/; // allows letters, spaces, hyphens, apostrophes
     return regex.test(name);
   }
-  
+
   //makes sure password passes certain criteria
   function validatePassword(password) {
-  const errors = [];
+    const errors = [];
 
-  if (password.length < 8) {
-    errors.push("At least 8 characters");
-  }
-  if (!/[A-Z]/.test(password)) {
-    errors.push("At least one uppercase letter");
-  }
-  if (!/[a-z]/.test(password)) {
-    errors.push("At least one lowercase letter");
-  }
-  if (!/\d/.test(password)) {
-    errors.push("At least one number");
-  }
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    errors.push("At least one special character");
-  }
-  if (/\s/.test(password)) {
-    errors.push("No spaces allowed");
-  }
-
-  return errors;
-}
-
-
-//checks password to make sure it displays correct message and that they match
-  function checkPassword(password, confirmPassword){
-
-    const validationErr =validatePassword(password);
-
-    if(validationErr.length>0){
-      setMessage("Password invalid: "+ validationErr.join(", "))
-      setMessageColor("#ff4d4d");
-        return false;
+    if (password.length < 8) {
+      errors.push("At least 8 characters");
+    }
+    if (!/[A-Z]/.test(password)) {
+      errors.push("At least one uppercase letter");
+    }
+    if (!/[a-z]/.test(password)) {
+      errors.push("At least one lowercase letter");
+    }
+    if (!/\d/.test(password)) {
+      errors.push("At least one number");
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      errors.push("At least one special character");
+    }
+    if (/\s/.test(password)) {
+      errors.push("No spaces allowed");
     }
 
-    if(!password||!confirmPassword){
-        setMessage("Password can't be empty")
-        setMessageColor("#ff4d4d");
-        return false;
-      }
+    return errors;
+  }
+
+  //checks password to make sure it displays correct message and that they match
+  function checkPassword(password, confirmPassword) {
+    const validationErr = validatePassword(password);
+
+    if (validationErr.length > 0) {
+      setMessage("Password invalid: " + validationErr.join(", "));
+      setMessageColor("#ff4d4d");
+      return false;
+    }
+
+    if (!password || !confirmPassword) {
+      setMessage("Password can't be empty");
+      setMessageColor("#ff4d4d");
+      return false;
+    }
 
     if (password !== confirmPassword) {
       setMessage("Passwords do not match");
       setMessageColor("#ff4d4d");
       return false;
-  
     } else {
       setMessage("Passwords match");
       setMessageColor("#3ae374");
@@ -119,23 +114,19 @@ export function SignupPage() {
     setPassword(event.target.value);
   }
 
-  function handleFirstNameChange(event){
-    setFirstName(event.target.value)
+  function handleFirstNameChange(event) {
+    setFirstName(event.target.value);
   }
 
-  function handleLastNameChange(event){
-    setLastName(event.target.value)
+  function handleLastNameChange(event) {
+    setLastName(event.target.value);
   }
 
-  function handleCnfrmPasswordChange(event){
-    const newConfirm = event.target.value
-    setConfirmPassword(newConfirm)
-    checkPassword(password, newConfirm)
+  function handleCnfrmPasswordChange(event) {
+    const newConfirm = event.target.value;
+    setConfirmPassword(newConfirm);
+    checkPassword(password, newConfirm);
   }
-
-
-  
-
 
   return (
     <div className="form-wrapper">
@@ -177,16 +168,22 @@ export function SignupPage() {
           type="password"
           value={confirmPassword}
           onChange={handleCnfrmPasswordChange}
-
         />
-        <p id ="message" style={{backgroundColor:messageColor, padding: "5px"}}>{message}</p>
-        <input role="submit-button" id="submit" type="submit" value="Submit"  />
-        
+        <p
+          id="message"
+          style={{ backgroundColor: messageColor, padding: "5px" }}
+        >
+          {message}
+        </p>
+        <input role="submit-button" id="submit" type="submit" value="Submit" />
       </form>
-      <button type="button" onClick={() => navigate("/login")} className="toggle-button">
+      <button
+        type="button"
+        onClick={() => navigate("/")}
+        className="toggle-button"
+      >
         Already have an account? Log in
       </button>
-      
     </div>
   );
 }
