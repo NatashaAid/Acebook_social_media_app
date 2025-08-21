@@ -92,3 +92,46 @@ def get_users(request):
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
         
+
+
+@token_required
+@csrf_exempt
+def update_user_profile(request, user_id):
+    if request.method != 'PATCH':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    if request.user_id != user_id:
+        return JsonResponse({'error': 'Unauthorized user'}, status=403)
+    try: 
+        user = User.objects.get(id=user_id)
+        bio = None
+        profile_pic = request.FILES.get('profile_pic', None) # Handles profile picture update through multipart form data
+
+        # Handles bio update (from JSON or multipart form)
+        if request.body:
+            try:
+                data = json.loads(request.body)
+                bio = data.get('bio')
+            except Exception:
+                bio = request.POST.get('bio')
+
+        if bio is not None:
+            if len(bio) == 0 or len(bio) > 200:
+                return JsonResponse({'error': 'Bio must be between 1 and 200 characters'}, status=400)
+            user.bio = bio
+
+        # Handle profile picture upload via CloudinaryField
+        if profile_pic is not None:
+            if not profile_pic.name.endswith(('.png', '.jpg', '.jpeg')):
+                return JsonResponse({'error': 'Profile picture must be a PNG, JPG, or JPEG file'}, status=400)
+            user.profile_pic = profile_pic  # CloudinaryField handles image upload
+
+        user.save()
+        user_dict = model_to_dict(user, exclude=["friends"])
+        user_dict["profile_pic"] = user.profile_pic.url if user.profile_pic else None 
+        return JsonResponse({'user': user_dict}, status=200)
+    except User.DoesNotExist:
+        return JsonResponse({'error': 'User not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'error': 'Failed to update user'}, status=500)
+
+
