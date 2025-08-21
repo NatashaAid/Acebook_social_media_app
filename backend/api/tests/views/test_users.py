@@ -2,6 +2,11 @@ from api.views.users import create_user, signup_user
 import pytest
 from django.test import Client
 from api.models.user import User
+from api.lib.token import generate_token
+
+
+def generate_token_test(user_id):
+    return generate_token(user_id)
 
 @pytest.mark.django_db
 def test_create_user():
@@ -104,3 +109,55 @@ def test_signup_missing_fields():
     assert body['error'] == 'All fields are required'
    
     assert User.objects.filter(email='nopassword@email.com').count() == 0
+
+
+@pytest.mark.django_db
+def test_get_all_users_unauthenticated():
+    client = Client()
+
+    response = client.get('/api/users/all')
+
+    assert response.status_code == 401
+
+
+@pytest.mark.django_db
+def test_get_all_users_multiple():
+    client = Client()
+    user = User.objects.create(
+        first_name="Test",
+        last_name="User",
+        email="testuser@example.com",
+        password="testpassword"
+    )
+    user_2 = User.objects.create(
+        first_name="Test",
+        last_name="User 2",
+        email="testuser2@example.com",
+        password="testpassword"
+    )
+  
+    token = generate_token_test(user.id)
+    response = client.get('/api/users/all', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 200
+    # check the list of users is 2
+    assert len(response.json()['users']) == 2
+
+
+@pytest.mark.django_db
+def test_get_all_users_empty_database_only_authenticated_user():
+    client = Client()
+    user = User.objects.create(
+        first_name="Only",
+        last_name="User",
+        email="onlyuser@example.com",
+        password="testpassword"
+    )
+
+
+    token = generate_token_test(user.id)
+
+    response = client.get('/api/users/all', HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 200
+    assert len(response.json()['users']) == 1
+
+

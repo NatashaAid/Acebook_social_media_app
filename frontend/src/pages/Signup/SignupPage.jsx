@@ -104,7 +104,7 @@ export function SignupPage() {
 
     try {
       await signup(email, password, firstName, lastName);
-      navigate("/login");
+      navigate("/");
     } catch (err) {
       console.error(err);
       navigate("/signup");

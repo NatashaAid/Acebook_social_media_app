@@ -2,6 +2,7 @@ import createFetchMock from "vitest-fetch-mock";
 import { describe, expect, vi } from "vitest";
 import { likePost, unlikePost } from "../../src/services/posts";
 import { getPosts } from "../../src/services/posts";
+import { DeletePost } from "../../src/services/posts";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -71,5 +72,38 @@ describe("posts service", () => {
 
       expect(result).toBe(2);
     });
+  });
+});
+
+
+describe("DeletePost", () => {
+  test("sends delete request and returns a success message", async () => {
+    fetch.mockResponseOnce(JSON.stringify({ message: "Post deleted successfully" }), { status: 200 });
+
+    const result = await DeletePost(1, "testToken");
+    const fetchArguments = fetch.mock.lastCall;
+    const url = fetchArguments[0];
+    const options = fetchArguments[1];
+
+    expect(url).toEqual(`${BACKEND_URL}/posts/1`);
+    expect(options.method).toEqual("DELETE");
+    expect(options.headers["Authorization"]).toEqual("Bearer testToken");
+
+    expect(result).toEqual({ message: "Post deleted successfully" });
+  });
+});
+
+describe("DeletePost error", () => {
+  test("rejects with an error if the status code is not 200", async () => {
+    fetch.mockResponseOnce(
+      JSON.stringify({ message: "Failed to delete post" }),
+      { status: 400 }
+    );
+
+    try {
+      await DeletePost(1, "testToken");
+    } catch (err) {
+      expect(err.message).toEqual("Failed to delete post");
+    }
   });
 });

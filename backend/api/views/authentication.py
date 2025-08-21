@@ -30,7 +30,7 @@ def create_token(request):
         
         token = generate_token(user.id)
 
-        user_dict = model_to_dict(user)
+        user_dict = model_to_dict(user, fields=['id', 'first_name', 'last_name', 'email'])
         
         return JsonResponse({'user': user_dict, 'token': token}, status=200)
         

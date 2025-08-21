@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-import { login } from "../../services/authentication";
-
+import { useUser } from "../../context/UserContext";
 import "./LoginPage.css";
 
 export function LoginPage() {
@@ -11,6 +9,7 @@ export function LoginPage() {
   const [message, setMessage] = useState("");
   const [messageColor, setMessageColor] = useState("");
   const navigate = useNavigate();
+  const { loginUser, user, isLoggedIn } = useUser();
 
   function validateEmail(email) {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,42 +18,37 @@ export function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     if (!validateEmail(email)) {
       setMessage("Please enter a valid email address");
       setMessageColor("#ff4d4d");
       return;
-    } else if (!password) {
+    }
+
+    if (!password) {
       setMessage("Please enter your password");
       setMessageColor("#ff4d4d");
       return;
-    } else {
-      setMessage("");
-      setMessageColor("");
     }
+
+    // Clear old messages
+    setMessage("");
+    setMessageColor("");
+
     try {
-      const data = await login(email, password);
-      if (!data) {
-        setMessage("Invalid email or password");
-        setMessageColor("#ff4d4d");
-        return;
-      }
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      await loginUser(email, password); // should throw if invalid
       navigate("/posts");
     } catch (err) {
-      console.log(err);
-
       console.error(err);
-      // Handle specific error messages from the backend
+
       if (
         err.message.includes("Wrong Password") ||
-        err.message.includes("Invalid")
+        err.message.includes("Invalid") ||
+        err.message.includes("User not found")
       ) {
-        setMessage("Invalid email or password");
-      } else if (err.message.includes("User not found")) {
-        setMessage("Invalid email or password"); // Don't reveal if user exists
+        setMessage("Invalid email or password"); // generic message
       } else {
-        setMessage("Login failed"); // Generic fallback
+        setMessage("Login failed"); // fallback
       }
 
       setMessageColor("#ff4d4d");

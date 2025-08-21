@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { getComments } from "../services/posts";
+import CommentCard from "./CommentCard";
 import LikeButton from "./LikeButton";
 import profileIcon from "../assets/profileIcon.jpg";
-import { getComments } from "../services/posts";
 
 const CommentList = ({ postId, currentUser}) => {
   const [comments, setComments] = useState([]);
@@ -37,15 +38,9 @@ return (
                 alt={`${comment.user.first_name} ${comment.user.last_name}`}
                 className="comment-profile-pic"
               />
-              <span className="comment-author">
-                {comment.user.first_name} {comment.user.last_name}
-              </span>
-              <span className="comment-timestamp">
-                {new Date(comment.created_at).toLocaleString()}
-              </span>
             </div>
 
-            <p className="comment-text">{comment.text}</p>
+            <CommentCard comment={comment} />
 
             <div className="comment-actions">
               {}

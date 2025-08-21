@@ -90,3 +90,29 @@ def comments(request, post_id):
             return JsonResponse({'comment':comment_data, 'message': 'Comment created', 'token': token}, status=201)
         except (KeyError, json.JSONDecodeError) as e:
                 return JsonResponse({'error': f'Invalid input {e}'}, status =400)
+
+@token_required
+@csrf_exempt
+def delete_comment_by_id(request, post_id, comment_id):
+    """handles DELETE comment by id"""
+    try:
+        post= Post.objects.get(id=post_id)
+
+        comment = Comment.objects.get(id=comment_id, post =post)
+
+        if comment.user.id != request.user_id:
+            return JsonResponse({'error':'You can only delete your own comment.'}, status =403)
+        
+        deleted_comment_id = comment.id
+        comment.delete()
+
+        
+        user_id = request.user_id
+        token = generate_token(user_id)
+        
+        return JsonResponse({'message': 'Comment deleted successfully','deleted_comment_id': deleted_comment_id,'post_id': post_id,'token': token}, status=200)
+    
+    except Post.DoesNotExist:
+            return JsonResponse({'error': 'Post not found'}, status=404)
+    except Comment.DoesNotExist:
+            return JsonResponse({'error': 'Comment not found or does not belong to this post'}, status=404)

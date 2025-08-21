@@ -17,3 +17,43 @@ header {
   font-size: 2rem;
   text-align: left;
 }
+.custom-nav {
+  transition: color 0.3s ease;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.custom-nav:hover {
+  color: purple !important;
+}
+
+.custom-link {
+  color: grey;
+}
+
+.custom-link:hover {
+  color: purple !important;
+}
+.like-button {
+  transition: all 0.2s ease;
+}
+
+.like-button:hover {
+  transition: fill 0.3s ease;
+}
+
+.like-button:hover svg {
+  fill: #4c1d95 !important;
+  color: #4c1d95 !important;
+}
+
+.comment-icon {
+  color: gray;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  margin-bottom: 3px;
+}
+
+.comment-icon:hover {
+  color: purple;
+}
