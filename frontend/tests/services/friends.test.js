@@ -153,7 +153,38 @@ describe("friends service", ()=>{
         expect(options.headers["Authorization"]).toEqual("Bearer testToken");
         })
     })
-})
+    test("rejects with an error if unauthorized (401)", async () => {
+        fetch.mockResponseOnce(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
+
+        await expect(getAllFriends("badToken", "123"))
+            .rejects.toThrow("Unauthorized — please log in again.");
+        });
+
+        test("rejects with an error if user not found (404)", async () => {
+        fetch.mockResponseOnce(JSON.stringify({ message: "Not found" }), { status: 404 });
+
+        await expect(getAllFriends("testToken", "999"))
+            .rejects.toThrow("User not found");
+        });
+
+        test("rejects with an error if status is not 200", async () => {
+        fetch.mockResponseOnce(JSON.stringify({ message: "Something went wrong" }), { status: 500 });
+
+        await expect(getAllFriends("testToken", "123"))
+            .rejects.toThrow("Failed to fetch friends: 500");
+        });
+
+        test("returns data when response is successful", async () => {
+        const mockData = { friend_requests: [{ id: 1, status: "pending" }], token: "newToken" };
+
+        fetch.mockResponseOnce(JSON.stringify(mockData), { status: 200 });
+
+        const data = await getAllFriends("testToken", "123");
+
+        expect(data).toEqual(mockData);
+        });
+    });
+
 
 
     
