@@ -1,12 +1,13 @@
 import FriendsList from "../../components/FriendsList";
 import FriendsRequestList from "../../components/FriendsRequestList";
+import SearchUser from "../../components/SearchUser";
 import "./FriendsPage.css";
 
 const FriendsPage = () => {
   return (
     <div>
       <div>
-        <h1 style={{ marginBottom: "20rem" }}>Search Box</h1>
+        <SearchUser />
       </div>
       <div className="is-flex is-flex-direction-row" style={{ height: "70vh" }}>
         {/* Left Side - My Friends */}
