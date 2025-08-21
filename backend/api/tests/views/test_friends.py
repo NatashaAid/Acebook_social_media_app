@@ -72,3 +72,32 @@ def test_get_friends_invalid_user():
     assert response.status_code == 404
     assert response.json() == {'error': 'User not found'}
 
+# testing for DELETE Friend
+
+@pytest.mark.django_db
+def test_remove_friend_success():
+    client= Client()
+    user = User.objects.create(
+        first_name='Alice',
+        last_name='Smith',
+        email='alice.smith@email.com',
+        password='password123.'
+    )
+    friend = User.objects.create(
+        first_name='Bob',
+        last_name='Ross',
+        email='bob@email.com',
+        password='password123.'
+    )
+    user.friends.add(friend)
+    token = generate_token(user.id)
+
+    response = client.delete(
+        f'/api/users/{user.id}/friends/{friend.id}', 
+        HTTP_AUTHORIZATION=f'Bearer {token}')
+    assert response.status_code == 200
+    assert response.json()['message']== 'Friend removed successfully'
+    assert response.json()['deleted_friend']== friend.id
+    
+
+
