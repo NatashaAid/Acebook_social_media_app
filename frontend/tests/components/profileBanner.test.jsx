@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
-
 import ProfileBanner from "../../src/components/ProfileBanner";
-import { beforeAll } from "vitest";
+import { beforeAll, vi } from "vitest";
+import { UserContext } from "../../src/context/UserContext";
+
+// Mocking React Router's useNavigate function
+vi.mock("react-router-dom", () => {
+  const navigateMock = vi.fn();
+  const useNavigateMock = () => navigateMock; // Create a mock function for useNavigate
+  return { useNavigate: useNavigateMock };
+});
 
 describe("renders profile banner", () => {
   beforeAll(() => {
@@ -21,7 +28,11 @@ describe("renders profile banner", () => {
     };
 
     window.localStorage.setItem("user", JSON.stringify(mockUser));
-    render(<ProfileBanner />);
+    render(
+      <UserContext.Provider value={{ user: mockUser }}>
+        <ProfileBanner />
+      </UserContext.Provider>
+    );
 
     expect(screen.getByText("Zaid Hassan")).toBeInTheDocument();
     expect(

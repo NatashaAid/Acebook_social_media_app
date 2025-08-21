@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../../context/UserContext";
 import "./LoginPage.css";
@@ -9,7 +9,13 @@ export function LoginPage() {
   const [message, setMessage] = useState("");
   const [messageColor, setMessageColor] = useState("");
   const navigate = useNavigate();
-  const { loginUser, user, isLoggedIn } = useUser();
+  const { loginUser, user, initialized } = useUser();
+
+  useEffect(() => {
+    if (initialized && user) {
+      navigate("/posts");
+    }
+  }, [initialized, user, navigate]);
 
   function validateEmail(email) {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

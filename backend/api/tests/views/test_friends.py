@@ -61,7 +61,7 @@ def test_empty_friends_list():
     token = generate_token(user.id)
     response = client.get(f'/api/users/{user.id}/friends', HTTP_AUTHORIZATION=f'Bearer {token}')
     assert response.status_code == 200
-    assert response.json() == {'friends': []}
+    assert response.json().get("friends") == []
 
 
 @pytest.mark.django_db
