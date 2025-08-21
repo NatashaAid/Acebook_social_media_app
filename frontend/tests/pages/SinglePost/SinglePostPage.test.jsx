@@ -32,10 +32,18 @@ describe("SinglePostPage Integration", () => {
       user: { first_name: "John", last_name: "Doe" },
       published_date: new Date().toISOString(),
       comments: [
-        { id: "c1", text: "First existing comment", user: { first_name: "Alice", last_name: "Smith" }, published_date: new Date().toISOString() },
+        { id: "c1", 
+          text: "First existing comment", 
+          user: { first_name: "Alice", last_name: "Smith" }, 
+          published_date: new Date().toISOString(), 
+          liked_by_user_ids: [], 
+          likes_count: 0,
+        }
       ],
     };
     postService.getSinglePost.mockResolvedValue({ post: mockPost });
+
+    postService.getComments.mockResolvedValue({ comments: mockPost.comments });
   });
 
   test("should display a new comment after it is submitted", async () => {
@@ -50,6 +58,8 @@ describe("SinglePostPage Integration", () => {
       text: newCommentText,
       user: { first_name: "Test", last_name: "User" },
       published_date: new Date().toISOString(),
+      liked_by_user_ids: [], 
+      likes_count: 0,
     };
     postService.createComment.mockResolvedValue({ comment: mockNewComment });
 

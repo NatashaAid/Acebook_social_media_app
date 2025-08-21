@@ -83,10 +83,14 @@
 // export default ProfileBanner;
 
 import profileIcon from "../assets/profileIcon.jpg";
+import { useUser } from "../context/UserContext";
 
 const ProfileBanner = () => {
-  const userStr = localStorage.getItem("user");
-  const user = JSON.parse(userStr);
+  const { user } = useUser();
+  // const userStr = localStorage.getItem("user");
+  // const user = JSON.parse(userStr);
+
+  console.log(user);
 
   return (
     <div

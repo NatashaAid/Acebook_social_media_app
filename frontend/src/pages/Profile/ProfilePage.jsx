@@ -10,19 +10,19 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { isLoggedIn, token, logoutUser, initialized } = useUser();
+  const { isLoggedIn, token, logoutUser, initialized, user } = useUser();
 
   useEffect(() => {
     const fetchMyPosts = async () => {
       //
 
-      const token = localStorage.getItem("token");
-      const loggedIn = token !== null;
+      // const token = localStorage.getItem("token");
+      // const loggedIn = token !== null;
 
-      if (!loggedIn) {
-        navigate("/login");
-        return;
-      }
+      // if (!loggedIn) {
+      //   navigate("/login");
+      //   return;
+      // }
 
       try {
         const data = await getPosts(token, "me");
@@ -37,14 +37,24 @@ const ProfilePage = () => {
         setLoading(false);
       }
     };
-
-    if (initialized && isLoggedIn && token) {
-      fetchMyPosts();
-    } else if (initialized && !isLoggedIn) {
-      navigate("/login");
+    // Wait for context to initialize
+    if (!initialized) {
+      return;
     }
-  }, [navigate, logoutUser, initialized, isLoggedIn, token]);
+
+    // Check both user AND token
+    if (!user || !token) {
+      navigate("/login");
+      return;
+    }
+
+    fetchMyPosts();
+  }, [navigate, logoutUser, initialized, isLoggedIn, token, user]);
   //
+
+  if (!initialized || !user) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <>

@@ -30,7 +30,10 @@ def create_token(request):
         
         token = generate_token(user.id)
 
-        user_dict = model_to_dict(user, fields=['id', 'first_name', 'last_name', 'email'])
+        user_dict = model_to_dict(user, exclude=["friends", "profile_pic"]) 
+        user_dict["profile_pic"] = user.profile_pic.url if user.profile_pic else None
+
+
         
         return JsonResponse({'user': user_dict, 'token': token}, status=200)
         

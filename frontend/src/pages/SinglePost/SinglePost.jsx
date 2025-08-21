@@ -3,9 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { getSinglePost } from "../../services/posts";
 import PostCard from "../../components/PostCard";
+import CommentList from "../../components/CommentList";
 
 import CreateCommentForm from "../../components/CreateCommentForm";
-import CommentList from "../../components/CommentList";
 import { DeletePost } from "../../services/posts";
 
 export function SinglePostPage() {
@@ -15,6 +15,14 @@ export function SinglePostPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
+
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return;
+    }
+  })();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -71,9 +79,10 @@ export function SinglePostPage() {
       )}
 
       {}
-      <CommentList comments={comments} />
-
-
+      <CommentList 
+      postId={post?.id ?? postId}
+        currentUser={currentUser}
+        />
       {/* <LogoutButton /> */}
     </>
   );

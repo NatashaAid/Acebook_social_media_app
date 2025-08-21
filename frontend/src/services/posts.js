@@ -115,6 +115,18 @@ export async function unlikePost(postId, token) {
   return data.like_count;
 }
 
+export async function getComments(postId, token) {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/comments`, {
+    headers: { 
+      Authorization: `Bearer ${token}` },
+  });
+  if (response.status !== 200) {
+    throw new Error(`Failed to fetch comments: ${response.status}`);
+  }
+  const data = await response.json();
+  return data; 
+}
+
 export async function DeletePost(postId, token) {
   const response = await fetch(`${BACKEND_URL}/posts/${postId}`, {
     method: "DELETE",
@@ -127,7 +139,8 @@ export async function DeletePost(postId, token) {
   }
   return await response.json();
 }
-export const createComment = async (postId, Text, token) => {
 
+export const createComment = async (postId, Text, token) => {
   console.log("Making a real API call would happen here!");
 };
+

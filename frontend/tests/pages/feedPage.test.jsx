@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import profileIcon from "../../src/assets/profileIcon.jpg";
-
 import { FeedPage } from "../../src/pages/Feed/FeedPage";
 import { getPosts } from "../../src/services/posts";
 import { useNavigate } from "react-router-dom";

@@ -22,10 +22,19 @@ def comments(request, post_id):
 
             comments_list = []
             for comment in comments:
-                comment_dict = model_to_dict(comment)
-                comment_dict['likes_count'] = comment.likes.count()
-                comment_dict['liked_by_user_ids'] = list(comment.likes.values_list('id', flat=True))
-                comments_list.append(comment_dict)
+                comment_data = {
+                    'id': comment.id,
+                    'user': {
+                        'id': comment.user.id,
+                        'first_name': comment.user.first_name,
+                        'last_name': comment.user.last_name,
+                    },
+                    'text': comment.text,
+                    'created_at': comment.created_at.isoformat(),
+                    'likes_count': comment.likes.count(),
+                    'liked_by_user_ids': list(comment.likes.values_list('id', flat=True)),
+                }
+                comments_list.append(comment_data)
             
             user_id = request.user_id
             token = generate_token(user_id)

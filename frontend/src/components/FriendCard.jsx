@@ -18,7 +18,7 @@ const FriendCard = ({ friend, requests }) => {
           }}
         />
         <p style={{ color: "grey" }}>
-          {friend.firstName} {friend.lastName}
+          {friend.first_name} {friend.last_name}
         </p>
       </div>
       {requests ? (
