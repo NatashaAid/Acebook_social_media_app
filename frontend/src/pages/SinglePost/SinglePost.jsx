@@ -15,7 +15,6 @@ export function SinglePostPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
-
   const currentUser = (() => {
     try {
       return JSON.parse(localStorage.getItem("user"));
@@ -42,9 +41,8 @@ export function SinglePostPage() {
   }, [navigate, postId]);
 
   const handleNewComment = (newComment) => {
-
     setComments((prevComments) => [newComment, ...prevComments]);
-  }
+  };
 
   const token = localStorage.getItem("token");
   if (!token) {
@@ -57,18 +55,17 @@ export function SinglePostPage() {
   }
 
   const handleDeletePost = async () => {
-  try {
-    await DeletePost(post.id, token);
-    navigate("/posts");
-  } 
-  catch (error) {
-    console.error("Failed to delete post:", error);
-  }
-};
+    try {
+      await DeletePost(post.id, token);
+      navigate("/posts");
+    } catch (error) {
+      console.error("Failed to delete post:", error);
+    }
+  };
   return (
     <>
       <div className="feed" role="feed">
-        {post && (<PostCard post={post} onDelete={handleDeletePost} />)}
+        {post && <PostCard post={post} onDelete={handleDeletePost} />}
       </div>
 
       {post && (
@@ -79,10 +76,7 @@ export function SinglePostPage() {
       )}
 
       {}
-      <CommentList 
-      postId={post?.id ?? postId}
-        currentUser={currentUser}
-        />
+      <CommentList postId={post?.id ?? postId} currentUser={currentUser} />
       {/* <LogoutButton /> */}
     </>
   );
