@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+import { getUsers } from "../services/users";
+import { useNavigate } from "react-router-dom";
+import { useUser } from "../context/UserContext";
+import profileIcon from "../assets/profileIcon.jpg";
+
+const SearchFriend = () => {
+  const [usersList, setUsersList] = useState([]);
+  const [searchedUsers, setSearchedUsers] = useState([]);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const { user, initialized, token } = useUser();
+
+  const userFound = (user, search) => {
+    return (
+      search.length > 0 && user.toLowerCase().startsWith(search.toLowerCase())
+    );
+  };
+
+  const handleInputChange = (event) => {
+    setSearchedUsers(() =>
+      usersList.filter((user) => userFound(user.first_name, event.target.value))
+    );
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    async function fetchAllUsers() {
+      try {
+        const data = await getUsers(token);
+        console.log(data.users);
+
+        setUsersList(data.users);
+        localStorage.setItem("token", data.token);
+      } catch (error) {
+        if (error.message.includes("Unauthorized User")) {
+          navigate("/");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Wait for context to initialize
+    if (!initialized) {
+      return;
+    }
+
+    // Check both user AND token
+    if (!user || !token) {
+      navigate("/login");
+      return;
+    }
+
+    fetchAllUsers();
+  }, [user, initialized, navigate, token]);
+
+  // console.log(input);
+  // console.log(usersList);
+  console.log(searchedUsers);
+
+  //
+  //
+
+  return (
+    <div className="container mt-6 mb-6">
+      <div className="field">
+        <label
+          className="label has-text-left"
+          htmlFor=""
+          style={{ color: "#8c929cff", fontWeight: "600" }}
+        >
+          Search User:
+        </label>
+        <div className="control">
+          <input
+            className=""
+            onChange={handleInputChange}
+            type="text"
+            placeholder="Search Users"
+            style={{
+              backgroundColor: "white",
+              borderColor: "#8b45c1",
+              boxShadow: "0 0 0 0.125em rgba(139, 69, 193, 0.25)",
+              color: "grey",
+            }}
+          />
+        </div>
+      </div>
+
+      <div
+        className="box"
+        style={{
+          borderRadius: "1rem",
+          background: "white",
+          padding: "1.5rem",
+          height: "300px",
+          overflowY: "auto",
+          marginTop: "1rem",
+          scrollbarWidth: "thin",
+          scrollbarColor: "#8b45c1 #f1f1f1",
+        }}
+      >
+        {searchedUsers.length > 0 &&
+          searchedUsers.map((user) => (
+            <div
+              key={user.id}
+              className="is-flex is-align-items-center mb-3"
+              style={{
+                justifyContent: "space-between",
+                borderBottom: "1px solid #e2e8f0",
+                padding: "1rem",
+                borderRadius: "0.75rem",
+                background: "linear-gradient(135deg, #ffffff 0%, #fafbfc 100%)",
+                transition: "all 0.3s ease",
+              }}
+            >
+              <div className="is-flex is-align-items-center">
+                <img
+                  style={{
+                    width: "4rem",
+                    height: "4rem",
+                    borderRadius: "50%",
+                    border: "2px solid #8b45c1",
+                    boxShadow: "0 4px 8px rgba(139, 69, 193, 0.2)",
+                  }}
+                  className="mr-4"
+                  src={profileIcon}
+                  alt=""
+                />
+                <p
+                  className="mb-0"
+                  style={{
+                    textAlign: "left",
+                    color: "#4a5568",
+                    fontWeight: "500",
+                    fontSize: "1.1rem",
+                  }}
+                >
+                  {user.first_name} {user.last_name}
+                </p>
+              </div>
+
+              <button
+                className="button is-small custom-add-button"
+                style={{
+                  color: "white",
+                  borderRadius: "50%",
+                  width: "40px",
+                  height: "40px",
+                  minWidth: "40px",
+                  padding: "0",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transition: "all 0.3s ease",
+                }}
+                onClick={() =>
+                  console.log(
+                    `Add friend: ${user.first_name} ${user.last_name}`
+                  )
+                }
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="19" y1="8" x2="19" y2="14" />
+                  <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+              </button>
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+};
+
+export default SearchFriend;

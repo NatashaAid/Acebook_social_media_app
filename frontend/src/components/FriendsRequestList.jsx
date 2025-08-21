@@ -10,33 +10,6 @@ const FriendsRequest = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const friends = [
-    {
-      firstName: "Alice",
-      lastName: "Johnson",
-      image: "https://randomuser.me/api/portraits/women/1.jpg",
-    },
-    {
-      firstName: "Bob",
-      lastName: "Smith",
-      image: "https://randomuser.me/api/portraits/men/2.jpg",
-    },
-    {
-      firstName: "Clara",
-      lastName: "Davis",
-      image: "https://randomuser.me/api/portraits/women/3.jpg",
-    },
-    {
-      firstName: "David",
-      lastName: "Nguyen",
-      image: "https://randomuser.me/api/portraits/men/4.jpg",
-    },
-    {
-      firstName: "Ella",
-      lastName: "Martinez",
-      image: "https://randomuser.me/api/portraits/women/5.jpg",
-    },
-  ];
 
   useEffect(() => {
     setLoading(true);
@@ -75,14 +48,14 @@ const FriendsRequest = () => {
     fetchFriendRequests();
   }, [initialized, token, user, navigate]);
 
-  console.log(friendRequestsList);
-
   return (
     <ul
       style={{
         maxHeight: "500px",
         overflowY: "auto",
         paddingRight: "1rem",
+        scrollbarWidth: "thin !important",
+        scrollbarColor: "#8b45c1 #f1f1f1 !important",
       }}
     >
       {friendRequestsList.map((friend) => (
