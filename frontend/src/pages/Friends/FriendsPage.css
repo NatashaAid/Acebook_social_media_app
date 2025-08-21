@@ -12,3 +12,12 @@
 .custom-friends-button:hover {
   color: rgb(108, 4, 136);
 }
+
+.custom-add-button {
+  background-color: #7c3aed;
+  transition: background-color 0.3s ease;
+}
+
+.custom-add-button:hover {
+  background-color: #8b45c1;
+}
