@@ -248,7 +248,7 @@ def test_update_profile_unauthorized_user():
     )
     token = generate_token(user2.id) # Token for user2
     response = client.patch(
-        f"/api/users/{user1.id}/edit-profile",
+        f"/api/users/{user1.id}/edit-profile", #user1 trying to update user2's profile
         {"bio": "unauthorized update"}, content_type="application/json",
         HTTP_AUTHORIZATION=f"Bearer {token}"
     )

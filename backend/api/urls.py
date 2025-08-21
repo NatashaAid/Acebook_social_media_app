@@ -24,7 +24,7 @@ urlpatterns = [
     path('posts/<int:post_id>/like', like_unlike_post),
     path('users/<int:user_id>/friend-requests', friend_request),
     path('users/<int:user_id>/friends', get_user_friends),
-    path('users/<int:user_id>/edit-profile', update_user_profile)
+    path('users/<int:user_id>/edit-profile', update_user_profile),
     path('users/<int:user_id>/friends/<int:friend_id>', remove_friend),
 
     
