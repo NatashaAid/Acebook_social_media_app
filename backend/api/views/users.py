@@ -69,6 +69,7 @@ def get_users(request):
     if request.method == 'GET':
         try:
 
+            
             users = User.objects.all()
 
             user_list = []
@@ -78,14 +79,14 @@ def get_users(request):
                     'id': user.id,
                     'first_name': user.first_name,
                     'last_name': user.last_name,
-                    'profile_pic': user.profile_pic,
+                    'profile_pic': user.profile_pic.url if user.profile_pic else None,
                 }
                 
                 user_list.append(user_dict)
 
             user_id = request.user_id
             token = generate_token(user_id)
-
+            print("hello 87", user_list)
             return JsonResponse({'users': user_list, 'token': token})
 
         except Exception as e:

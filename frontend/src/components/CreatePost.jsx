@@ -3,6 +3,7 @@ import profileIcon from "../assets/profileIcon.jpg";
 import { useNavigate } from "react-router-dom";
 import { createPost } from "../services/posts";
 import { Edit3, Camera } from "lucide-react";
+import { X } from "lucide-react"; // example icon for remove
 
 const CreatePost = ({ setPosts }) => {
   const [postInput, setPostInput] = useState("");
@@ -236,7 +237,16 @@ const CreatePost = ({ setPosts }) => {
                 onClick={removeImage}
                 className="flex items-center gap-2 px-3 py-2 bg-red-100 text-red-700 rounded-lg cursor-pointer hover:bg-red-200 transition-colors"
               >
-                <span className="custom-button">Remove Photo</span>
+                <span
+                  className="custom-button"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  Remove Photo <X size={30} color="purple" />
+                </span>
               </button>
             )}
             {/* Always show the "Share" button when not uploading */}
