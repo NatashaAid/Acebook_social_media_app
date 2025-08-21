@@ -12,6 +12,7 @@ import ProfilePage from "./pages/Profile/ProfilePage";
 import HeaderComponent from "./components/HeaderComponent";
 import { UserProvider } from "./context/UserContext";
 import FriendsPage from "./pages/Friends/FriendsPage";
+import FooterComponent from "./components/FooterComponent";
 
 // docs: https://reactrouter.com/en/main/start/overview
 
@@ -28,6 +29,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/friends" element={<FriendsPage />} />
         </Routes>
+        <FooterComponent />
       </UserProvider>
     </BrowserRouter>
   );

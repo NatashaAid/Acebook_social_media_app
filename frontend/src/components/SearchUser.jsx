@@ -94,22 +94,30 @@ const SearchFriend = ({ friendRequestsList }) => {
         <label
           className="label has-text-left"
           htmlFor=""
-          style={{ color: "#8c929cff", fontWeight: "600" }}
+          style={{
+            color: "rgba(97, 92, 106, 0.78)",
+            fontWeight: "600",
+            marginLeft: "5px",
+          }}
         >
-          Search User:
+          Search
         </label>
         <div className="control">
           <input
             className=""
             onChange={handleInputChange}
             type="text"
-            placeholder="Search Users"
+            placeholder="Search User:"
             style={{
               backgroundColor: "white",
-              borderColor: "#8b45c1",
+
               boxShadow: "0 0 0 0.125em rgba(139, 69, 193, 0.25)",
               color: "grey",
             }}
+            onFocus={(e) => (e.target.style.borderColor = "#7c3aed")}
+            onBlur={(e) =>
+              (e.target.style.borderColor = "rgba(102, 0, 255, 0.25)")
+            }
           />
         </div>
       </div>

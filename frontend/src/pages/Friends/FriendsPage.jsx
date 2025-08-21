@@ -7,6 +7,10 @@ import { useUser } from "../../context/UserContext";
 import { useNavigate } from "react-router-dom";
 import { getFriendRequests } from "../../services/friends";
 
+import { Users } from "lucide-react";
+import { UserCheck, Clock } from "lucide-react";
+
+
 const FriendsPage = () => {
   const [friendRequestsList, setFriendRequestsList] = useState([]);
   const navigate = useNavigate();
@@ -57,18 +61,28 @@ const FriendsPage = () => {
       <div>
         <SearchUser friendRequestsList={friendRequestsList} />
       </div>
-      <div className="is-flex is-flex-direction-row" style={{ height: "70vh" }}>
+      <div
+        className="is-flex is-flex-direction-row"
+        style={{ height: "70vh", marginBottom: "20rem" }}
+      >
         {/* Left Side - My Friends */}
         <div
           className="is-flex is-flex-direction-column"
           style={{ width: "50%" }}
         >
-          <h2
-            className="has-text-centered"
-            style={{ marginBottom: "6rem", fontWeight: "bold" }}
+          <div
+            className="is-flex is-align-items-center is-justify-content-center"
+            style={{
+              marginBottom: "6rem",
+              gap: "0.75rem",
+              fontWeight: "bold",
+              color: "#5B21B6",
+            }}
           >
-            My Friends
-          </h2>
+            <h2 style={{ margin: 0 }}>My Friends</h2>
+            <Users size={24} color="#5B21B6" />
+          </div>
+
           <div className="px-4">
             <FriendsList />
           </div>
@@ -90,12 +104,18 @@ const FriendsPage = () => {
           className="is-flex is-flex-direction-column"
           style={{ width: "50%" }}
         >
-          <h2
-            className="has-text-centered"
-            style={{ marginBottom: "6rem", fontWeight: "bold" }}
+          <div
+            className="is-flex is-align-items-center is-justify-content-center"
+            style={{
+              marginBottom: "6rem",
+              gap: "0.75rem",
+              fontWeight: "bold",
+              color: "#5B21B6",
+            }}
           >
-            Friend Requests
-          </h2>
+            <h2 style={{ margin: 0 }}>Friend Requests</h2>
+            <UserCheck size={24} color="#5B21B6" />
+          </div>
 
           <div className="px-4">
             <FriendsRequestList friendRequestsList={friendRequestsList} />
