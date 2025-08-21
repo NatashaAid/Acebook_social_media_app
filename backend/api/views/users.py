@@ -99,7 +99,6 @@ def get_users(request):
 
 @token_required
 @csrf_exempt
-
 def update_user_profile(request, user_id):
     if request.method != 'PATCH':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
@@ -139,7 +138,8 @@ def update_user_profile(request, user_id):
         return JsonResponse({'error': 'Failed to update user'}, status=500)
 
 
-
+@token_required
+@csrf_exempt
 def update_user_profile_pic(request, user_id):
     """
     This updates the user's profile pic in the database.
@@ -168,7 +168,7 @@ def update_user_profile_pic(request, user_id):
             # print("FILES:", request.FILES)
             # print("POST:", request.POST)
 
-            user_data = model_to_dict(user)
+            user_data = model_to_dict(user, exclude=["friends"])
             user_data['profile_pic'] = user.profile_pic
             return JsonResponse({'user': user_data}, status=200)
 
