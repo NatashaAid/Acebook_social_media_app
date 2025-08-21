@@ -201,7 +201,7 @@ def test_update_user_bio_success():
 #     assert response.status_code == 200
 #     assert response.json()['user']['profile_pic'] is not None
 
-# This test is skipped because Django test doesnt support testing PATCH requests with multipart/form-data (image upload for profile pictures) 
+# skipped this test because Django test client doesnt support testing PATCH requests with multipart/form-data (image upload for profile pictures) 
 
 @pytest.mark.django_db
 def test_update_profile_unauthenticated():
