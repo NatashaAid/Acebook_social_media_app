@@ -3,13 +3,16 @@ import { getUsers } from "../services/users";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
 import profileIcon from "../assets/profileIcon.jpg";
+import { sendFriendRequest } from "../services/friends";
 
-const SearchFriend = () => {
+const SearchFriend = ({ friendRequestsList }) => {
   const [usersList, setUsersList] = useState([]);
   const [searchedUsers, setSearchedUsers] = useState([]);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const { user, initialized, token } = useUser();
+
+  console.log(friendRequestsList);
 
   const userFound = (user, search) => {
     return (
@@ -22,6 +25,29 @@ const SearchFriend = () => {
       usersList.filter((user) => userFound(user.first_name, event.target.value))
     );
   };
+
+  async function handleSendFriendRequest(friendId) {
+    try {
+      const loggedInUserId = user.id;
+      const response = await sendFriendRequest(token, loggedInUserId, friendId);
+      console.log("Friend request sent:", response);
+    } catch (error) {
+      console.error("Failed to send friend request:", error);
+    }
+  }
+
+  function requestStatus(searchedFriendId) {
+    if (!Array.isArray(friendRequestsList)) return null;
+
+    // Prevent sending request to self
+    if (searchedFriendId === user.id) return false;
+
+    const request = friendRequestsList.find(
+      (request) => request?.requestor?.id === searchedFriendId
+    );
+
+    return request ? request.status : null;
+  }
 
   useEffect(() => {
     setLoading(true);
@@ -102,9 +128,9 @@ const SearchFriend = () => {
         }}
       >
         {searchedUsers.length > 0 &&
-          searchedUsers.map((user) => (
+          searchedUsers.map((searchedUser) => (
             <div
-              key={user.id}
+              key={searchedUser.id}
               className="is-flex is-align-items-center mb-3"
               style={{
                 justifyContent: "space-between",
@@ -137,44 +163,41 @@ const SearchFriend = () => {
                     fontSize: "1.1rem",
                   }}
                 >
-                  {user.first_name} {user.last_name}
+                  {searchedUser.first_name} {searchedUser.last_name}
                 </p>
               </div>
-
-              <button
-                className="button is-small custom-add-button"
-                style={{
-                  color: "white",
-                  borderRadius: "50%",
-                  width: "40px",
-                  height: "40px",
-                  minWidth: "40px",
-                  padding: "0",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  transition: "all 0.3s ease",
-                }}
-                onClick={() =>
-                  console.log(
-                    `Add friend: ${user.first_name} ${user.last_name}`
-                  )
-                }
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
+              {requestStatus(searchedUser.id) === null && (
+                <button
+                  className="button is-small custom-add-button"
+                  style={{
+                    color: "white",
+                    borderRadius: "50%",
+                    width: "40px",
+                    height: "40px",
+                    minWidth: "40px",
+                    padding: "0",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition: "all 0.3s ease",
+                  }}
+                  onClick={() => handleSendFriendRequest(searchedUser.id)}
                 >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <line x1="19" y1="8" x2="19" y2="14" />
-                  <line x1="22" y1="11" x2="16" y2="11" />
-                </svg>
-              </button>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" y1="8" x2="19" y2="14" />
+                    <line x1="22" y1="11" x2="16" y2="11" />
+                  </svg>
+                </button>
+              )}
             </div>
           ))}
       </div>

@@ -1,32 +1,32 @@
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
+export async function getAllFriends(token, user_id) {
+  const requestOptions = {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
 
-export async function getAllFriends(token, user_id){
-    const requestOptions ={
-        method: "GET",
-        headers:{
-            Authorization: `Bearer ${token}`,
-        }
-    }
+  const response = await fetch(
+    `${BACKEND_URL}/users/${user_id}/friends`,
+    requestOptions
+  );
 
-    const response = await fetch(`${BACKEND_URL}/users/${user_id}/friends`, requestOptions)
+  if (response.status === 401 || response.status === 403) {
+    throw new Error("Unauthorized — please log in again.");
+  }
 
+  if (response.status === 404) {
+    throw new Error("User not found");
+  }
 
-    if (response.status === 401 || response.status === 403) {
-    throw new Error("Unauthorized — please log in again.");}
-
-
-    if (response.status ===404){
-        throw new Error("User not found");
-    }
-
-    if (response.status !== 200) {
+  if (response.status !== 200) {
     throw new Error(`Failed to fetch friends: ${response.status}`);
-    }
+  }
 
-    const data = await response.json();
-    return data;
-
+  const data = await response.json();
+  return data;
 }
 
 export async function getFriendRequests(token, user_id) {

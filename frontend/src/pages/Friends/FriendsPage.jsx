@@ -2,12 +2,60 @@ import FriendsList from "../../components/FriendsList";
 import FriendsRequestList from "../../components/FriendsRequestList";
 import SearchUser from "../../components/SearchUser";
 import "./FriendsPage.css";
+import { useEffect, useState } from "react";
+import { useUser } from "../../context/UserContext";
+import { useNavigate } from "react-router-dom";
+import { getFriendRequests } from "../../services/friends";
 
 const FriendsPage = () => {
+  const [friendRequestsList, setFriendRequestsList] = useState([]);
+  const navigate = useNavigate();
+  const { user, initialized, token } = useUser();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setLoading(true);
+    async function fetchFriendRequests() {
+      //
+
+      try {
+        const data = await getFriendRequests(token, user.id);
+        localStorage.setItem("token", data.token);
+        console.log(data);
+
+        setFriendRequestsList(data.friend_requests);
+      } catch (error) {
+        console.log(error.message);
+        if (error.message.includes("Unauthorized — please log in again.")) {
+          navigate("/");
+        } else {
+          setError("Failed to fetch Friend Requests Please try again.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Wait for context to initialize
+    if (!initialized) {
+      return;
+    }
+
+    // Check both user AND token
+    if (!user || !token) {
+      navigate("/");
+      return;
+    }
+
+    fetchFriendRequests();
+  }, [initialized, token, user, navigate]);
+  console.log(friendRequestsList, "line52");
+
   return (
     <div>
       <div>
-        <SearchUser />
+        <SearchUser friendRequestsList={friendRequestsList} />
       </div>
       <div className="is-flex is-flex-direction-row" style={{ height: "70vh" }}>
         {/* Left Side - My Friends */}
@@ -50,7 +98,7 @@ const FriendsPage = () => {
           </h2>
 
           <div className="px-4">
-            <FriendsRequestList />
+            <FriendsRequestList friendRequestsList={friendRequestsList} />
           </div>
         </div>
       </div>
