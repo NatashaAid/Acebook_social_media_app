@@ -7,7 +7,7 @@ import { likePost, unlikePost } from "../services/posts";
 import { MessageCircle, MessageSquare, MessagesSquare } from "lucide-react";
 
 import DeleteButton from "./DeleteButton";
-import { DeletePost } from "../services/posts";
+import { deletePost } from "../services/posts";
 
 
 const PostCard = ({ post, setPosts, onDelete }) => {
@@ -36,7 +36,7 @@ const PostCard = ({ post, setPosts, onDelete }) => {
       await onDelete(post.id);
     }
   try {
-    await DeletePost(post.id, token);
+    await deletePost(post.id, token);
     if (setPosts) {
       setPosts(prev => prev.filter(p => p.id !== post.id));
     }

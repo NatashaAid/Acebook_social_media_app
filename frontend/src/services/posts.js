@@ -115,7 +115,7 @@ export async function unlikePost(postId, token) {
   return data.like_count;
 }
 
-export async function DeletePost(postId, token) {
+export async function deletePost(postId, token) {
   const response = await fetch(`${BACKEND_URL}/posts/${postId}`, {
     method: "DELETE",
     headers: {
@@ -127,7 +127,60 @@ export async function DeletePost(postId, token) {
   }
   return await response.json();
 }
-export const createComment = async (postId, Text, token) => {
 
-  console.log("Making a real API call would happen here!");
+// COMMENTS
+export const createComment = async (postId, text, token) => {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/comments`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text : text}), 
+  });
+
+  if (response.status !== 201) {
+    throw new Error("Failed to create comment");
+  }
+
+  return await response.json();
+};
+
+
+
+export const getComments = async (postId, token)=>{
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/comments`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error("Unauthorized — please log in again.");
+  }
+
+  if (response.status !== 200) {
+    throw new Error("Failed to fetch comments");
+  }
+
+  const data= await response.json();
+
+  return data
+}
+
+export const deleteComment = async (postId, commentId, token) => {
+  const response = await fetch(`${BACKEND_URL}/posts/${postId}/comments/${commentId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status !== 200) {
+    throw new Error("Failed to delete comment");
+  }
+
+  return await response.json();
 };
