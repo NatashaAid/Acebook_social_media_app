@@ -1,70 +1,69 @@
 import { useEffect, useState } from "react";
-import { getComments } from "../services/posts";
 import CommentCard from "./CommentCard";
-import LikeButton from "./LikeButton";
-import profileIcon from "../assets/profileIcon.jpg";
+import { getComments } from "../services/posts";
+import { useUser } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
 
-const CommentList = ({ postId, currentUser}) => {
-  const [comments, setComments] = useState([]);
-  const [loading, setLoading] = useState(true);
+const CommentList = ({ postId, refreshFlag }) => {
+    const [comments, setComments] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const { isLoggedIn, token, logoutUser, initialized } = useUser();
+    const navigate = useNavigate();
 
-  useEffect(() => {
-  const token = localStorage.getItem("token");
+    useEffect(() => {
+        const fetchComments = async () => {
+        try {
+            const data = await getComments(postId, token);
+    
+            setComments(data.comments);
+        } catch (err) {
+            console.error(err);
+            if (err.message?.includes("Unauthorized")) {
+            logoutUser();
+            }
+        } finally {
+            setLoading(false);
+        }
+        };
 
-  getComments(postId, token)
-    .then((data) => {
-      setComments(data.comments || []);
-    })
-    .catch((err) => {
-      console.error("Error fetching comments:", err);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
-}, [postId]);
+        if (initialized && isLoggedIn && token) {
+        fetchComments();
+        } else if (initialized && !isLoggedIn) {
+        navigate("/login");
+        }
+    }, [initialized, isLoggedIn, logoutUser, navigate, token, postId, refreshFlag]);
 
-  if (loading) return <p>Loading comments...</p>;
-  if (comments.length === 0) return <p>No comments yet! Be the first to post!</p>;
+    if (loading) return <h1>Loading comments...</h1>;
 
-return (
-    <section className="comments-section">
-      <h3>Comments</h3>
-      <ul className="comments-list">
-        {comments.map((comment) => (
-          <li key={comment.id} className="comment-card">
-            <div className="comment-header">
-              <img
-                src={profileIcon}
-                alt={`${comment.user.first_name} ${comment.user.last_name}`}
-                className="comment-profile-pic"
-              />
-            </div>
+    return (
+        <section style={{ marginTop: "2rem" }}>
+      <h3
+        style={{
+        fontSize: "1.5rem",
+        fontWeight: "700",
+        color: "#7B3FBF",
+        borderBottom: "2px solid #7B3FBF",
+        paddingBottom: "0.5rem",
+        marginBottom: "1rem",
+        }} >
+        Comments
+      </h3>
+        <ul>
+            {comments.map((comment) => (
+        <CommentCard
+        key={comment.id}
+        comment={comment}
+        postId={postId}    
+        onCommentDeleted={(deletedId) =>
+        setComments((prev) => prev.filter((c) => c.id !== deletedId))
+    }
+  />
+))}
 
-            <CommentCard comment={comment} />
+        </ul>
+        </section>
+    );
+    };
 
-            <div className="comment-actions">
-              {}
-              <LikeButton
-                liked={comment.liked_by_user_ids.includes(currentUser?.id)}
-                onLike={() => console.log("Like comment", comment.id)}
-              />
-              <span>{comment.likes_count}</span>
 
-              {}
-              {currentUser?.id === comment.user.id && (
-                <button
-                  className="delete-button"
-                  onClick={() => console.log("Delete comment", comment.id)}
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-};
-
-export default CommentList;
+    export default CommentList;

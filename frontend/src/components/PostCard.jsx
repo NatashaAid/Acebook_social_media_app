@@ -7,7 +7,7 @@ import { likePost, unlikePost } from "../services/posts";
 import { MessageSquare } from "lucide-react";
 
 import DeleteButton from "./DeleteButton";
-import { DeletePost } from "../services/posts";
+import { deletePost } from "../services/posts";
 
 const PostCard = ({ post, setPosts, onDelete }) => {
   const navigate = useNavigate();
@@ -36,13 +36,14 @@ const PostCard = ({ post, setPosts, onDelete }) => {
     if (onDelete) {
       await onDelete(post.id);
     }
-    try {
-      await DeletePost(post.id, token);
-      if (setPosts) {
-        setPosts((prev) => prev.filter((p) => p.id !== post.id));
-      }
+
+  try {
+    await deletePost(post.id, token);
+    if (setPosts) {
+      setPosts(prev => prev.filter(p => p.id !== post.id));
     } catch (error) {
       console.error("Failed to delete post:", error);
+
     }
   };
 

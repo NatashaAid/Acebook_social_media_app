@@ -2,28 +2,23 @@ import { useState } from "react";
 import { createComment } from "../services/posts";
 
 function CreateCommentForm({ postId, onCommentSubmitted }) {
-  // export function CreateCommentForm() {
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!comment) {
+    if (!comment.trim()) {
       setError("Please enter a comment");
-      // setErrorColor("#ff4d4d");
       return;
     }
 
     setIsLoading(true);
-
     const token = localStorage.getItem("token");
 
     try {
-      const newComment = await createComment(postId, comment, token);
-
-      onCommentSubmitted(newComment.comment);
-
+      const data = await createComment(postId, comment, token);
+      onCommentSubmitted(data.comment);
       setComment("");
       setError("");
     } catch (err) {
@@ -34,12 +29,8 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
     }
   }
 
-  function handleCommentChange(event) {
-    setComment(event.target.value);
-  }
-
   return (
-    <>
+   <>
       {error && (
         <p
           id="message"
@@ -50,11 +41,13 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
             marginTop: "-4rem",
             fontWeight: "500",
             color: "#b4004e", // Error red
+
           }}
         >
           {error}
         </p>
       )}
+
       <div>
         <form
           onSubmit={handleSubmit}
@@ -108,6 +101,7 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
         </form>
       </div>
     </>
+
   );
 }
 

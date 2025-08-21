@@ -2,8 +2,8 @@ import createFetchMock from "vitest-fetch-mock";
 import { describe, expect, vi } from "vitest";
 import { likePost, unlikePost } from "../../src/services/posts";
 import { getPosts } from "../../src/services/posts";
-import { DeletePost } from "../../src/services/posts";
-
+import { deletePost } from "../../src/services/posts";
+import { createComment, getComments} from "../../src/services/posts";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 // Mock fetch function
@@ -76,11 +76,11 @@ describe("posts service", () => {
 });
 
 
-describe("DeletePost", () => {
+describe("deletePost", () => {
   test("sends delete request and returns a success message", async () => {
     fetch.mockResponseOnce(JSON.stringify({ message: "Post deleted successfully" }), { status: 200 });
 
-    const result = await DeletePost(1, "testToken");
+    const result = await deletePost(1, "testToken");
     const fetchArguments = fetch.mock.lastCall;
     const url = fetchArguments[0];
     const options = fetchArguments[1];
@@ -93,7 +93,7 @@ describe("DeletePost", () => {
   });
 });
 
-describe("DeletePost error", () => {
+describe("deletePost error", () => {
   test("rejects with an error if the status code is not 200", async () => {
     fetch.mockResponseOnce(
       JSON.stringify({ message: "Failed to delete post" }),
@@ -101,9 +101,83 @@ describe("DeletePost error", () => {
     );
 
     try {
-      await DeletePost(1, "testToken");
+      await deletePost(1, "testToken");
     } catch (err) {
       expect(err.message).toEqual("Failed to delete post");
     }
+  });
+});
+
+
+
+describe("Comments service", () => {
+  beforeEach(() => {
+    fetch.resetMocks();
+  });
+
+  describe("createComment", () => {
+    test("sends POST request with JSON body and token", async () => {
+      const mockResponse = { id: 1, text: "Nice post!" };
+      fetch.mockResponseOnce(JSON.stringify(mockResponse), { status: 201 });
+
+      const result = await createComment(5, "Nice post!", "testToken");
+
+      const [url, options] = fetch.mock.lastCall;
+
+      expect(url).toEqual(`${BACKEND_URL}/posts/5/comments`);
+      expect(options.method).toEqual("POST");
+      expect(options.headers["Authorization"]).toEqual("Bearer testToken");
+      expect(options.headers["Content-Type"]).toEqual("application/json");
+      expect(options.body).toEqual(JSON.stringify({ text: "Nice post!" }));
+
+      expect(result).toEqual(mockResponse);
+    });
+
+    test("throws an error if status is not 201", async () => {
+      fetch.mockResponseOnce(JSON.stringify({ message: "Failed" }), { status: 400 });
+
+      try {
+        await createComment(5, "Nice post!", "testToken");
+      } catch (err) {
+        expect(err.message).toEqual("Failed to create comment");
+      }
+    });
+  });
+
+  describe("getComments", () => {
+    test("sends GET request with token and returns comments", async () => {
+      const mockComments = { comments: [{ id: 1, text: "Great post!" }] };
+      fetch.mockResponseOnce(JSON.stringify(mockComments), { status: 200 });
+
+      const result = await getComments(5, "testToken");
+
+      const [url, options] = fetch.mock.lastCall;
+
+      expect(url).toEqual(`${BACKEND_URL}/posts/5/comments`);
+      expect(options.method).toEqual("GET");
+      expect(options.headers["Authorization"]).toEqual("Bearer testToken");
+
+      expect(result).toEqual(mockComments);
+    });
+
+    test("throws an error if status is not 200", async () => {
+      fetch.mockResponseOnce(JSON.stringify({ message: "Failed" }), { status: 400 });
+
+      try {
+        await getComments(5, "testToken");
+      } catch (err) {
+        expect(err.message).toEqual("Failed to fetch comments");
+      }
+    });
+
+    test("throws an error if unauthorized", async () => {
+      fetch.mockResponseOnce(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
+
+      try {
+        await getComments(5, "testToken");
+      } catch (err) {
+        expect(err.message).toEqual("Unauthorized — please log in again.");
+      }
+    });
   });
 });
