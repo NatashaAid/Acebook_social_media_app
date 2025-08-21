@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import FriendsPage from "../../src/pages/Friends/FriendsPage";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import { UserContext } from "../../src/context/UserContext";
+import { getFriendRequests } from "../../src/services/friends";
+import FriendsRequest from "../../src/components/FriendsRequestList";
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -9,6 +11,12 @@ vi.mock("react-router-dom", async () => {
     ...actual,
     useNavigate: () => vi.fn(),
   };
+});
+
+// Mocking the getPosts service
+vi.mock("../../src/services/friends", () => {
+  const getFriendRequestsMock = vi.fn();
+  return { getFriendRequests: getFriendRequestsMock };
 });
 
 describe("Friends Page", () => {
@@ -34,5 +42,48 @@ describe("Friends Page", () => {
 
     expect(screen.getByText("My Friends")).toBeInTheDocument();
     expect(screen.getByText("Friend Requests")).toBeInTheDocument();
+  });
+
+  test("should mock api call and return friend requests rendered", async () => {
+    const mockUser = {
+      id: 1,
+      first_name: "Zaid",
+      last_name: "Hassan",
+      email: "zaid@live.com",
+      password: "Hello123!",
+      bio: "I am a software engineer.",
+      friends: [],
+      profile_pic: "",
+    };
+
+    const mockFriendRequests = [
+      {
+        id: 1,
+        requestor: {
+          id: 2,
+          first_name: "Alice",
+          last_name: "Smith",
+          email: "alice@example.com",
+          profile_pic: "",
+        },
+        status: "pending",
+        created_at: "2025-08-20T12:00:00Z",
+      },
+    ];
+
+    getFriendRequests.mockResolvedValue({
+      friend_requests: mockFriendRequests,
+      token: "newToken",
+    });
+
+    render(
+      <UserContext.Provider
+        value={{ user: mockUser, token: "mockToken", initialized: true }}
+      >
+        <FriendsRequest />
+      </UserContext.Provider>
+    );
+
+    expect(await screen.findByText("Alice Smith")).toBeInTheDocument();
   });
 });

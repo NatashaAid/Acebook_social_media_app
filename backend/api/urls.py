@@ -2,10 +2,12 @@ from django.urls import path
 from .views.posts import posts, single_post
 from .views.users import create_user, signup_user, get_users, update_user_profile
 from .views.posts import posts, like_unlike_post
+from .views.posts import posts, single_post, like_unlike_post
+from .views.users import create_user, signup_user, get_users
 from .views.authentication import create_token, protected_endpoint
 from .views.comments import comments, delete_comment_by_id
 from .views.friend_request import friend_request
-from .views.friends import get_user_friends
+from .views.friends import get_user_friends, remove_friend
 
 
 
@@ -23,4 +25,7 @@ urlpatterns = [
     path('users/<int:user_id>/friend-requests', friend_request),
     path('users/<int:user_id>/friends', get_user_friends),
     path('users/<int:user_id>/edit-profile', update_user_profile)
+    path('users/<int:user_id>/friends/<int:friend_id>', remove_friend),
+
+    
     ]
