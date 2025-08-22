@@ -1,5 +1,3 @@
-import React from "react";
-
 const Footer = () => {
   return (
     <footer
@@ -23,7 +21,8 @@ const Footer = () => {
           <span style={{ color: "#8b45c1", fontWeight: "500" }}>Jennifer</span>{" "}
           ,<span style={{ color: "#8b45c1", fontWeight: "500" }}>Ken</span> ,
           <span style={{ color: "#8b45c1", fontWeight: "500" }}>Natasha</span> ,
-          <span style={{ color: "#8b45c1", fontWeight: "500" }}>Zaid</span>
+          <span style={{ color: "#8b45c1", fontWeight: "500" }}>Zaid</span>,
+          <span style={{ color: "#8b45c1", fontWeight: "500" }}>Sarah</span>
         </p>
       </div>
     </footer>

@@ -19,6 +19,7 @@ def get_user_friends(request, user_id):
         friends_list = [model_to_dict(friend, fields=['id', 'first_name', 'last_name', 'email']) for friend in friends]
         user_id = request.user_id  # Hardcoded fallback for now
         token = generate_token(user_id)
+        print(friends_list,"friends_list LINE 22")
         return JsonResponse({'friends': friends_list, 'token': token}, status=200)
     except User.DoesNotExist:
         return JsonResponse({'error': 'User not found'}, status=404)
