@@ -85,6 +85,7 @@ def comments(request, post_id):
                     'created_at': comment.created_at.isoformat(),
                     'likes_count': comment.likes.count(),
                     'liked_by_user_ids':list(comment.likes.values_list('id', flat=True)),
+                    'profile_pic': comment.user.profile_pic.url if comment.user.profile_pic else None
                 }
 
             token = generate_token(user.id)
