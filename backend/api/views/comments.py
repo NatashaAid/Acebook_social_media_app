@@ -28,6 +28,7 @@ def comments(request, post_id):
                         'id': comment.user.id,
                         'first_name': comment.user.first_name,
                         'last_name': comment.user.last_name,
+                        'profile_pic': comment.user.profile_pic.url if comment.user.profile_pic else None
                     },
                     'text': comment.text,
                     'created_at': comment.created_at.isoformat(),
