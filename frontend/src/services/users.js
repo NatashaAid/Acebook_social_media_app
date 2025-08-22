@@ -1,12 +1,11 @@
-
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 export async function uploadProfilePicture(userId, imageFile, token) {
   const formData = new FormData();
-  formData.append('profile_pic', imageFile);
+  formData.append("profile_pic", imageFile);
 
   const response = await fetch(`${BACKEND_URL}/users/${userId}/profile-pic`, {
-    method: 'POST',
+    method: "POST",
     body: formData,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -34,8 +33,6 @@ export async function uploadProfilePicture(userId, imageFile, token) {
   return data;
 }
 
-
-
 export async function getUsers(token) {
   const requestOptions = {
     method: "GET",
@@ -44,7 +41,7 @@ export async function getUsers(token) {
     },
   };
 
-  let endpoint = `${BACKEND_URL}/users/all`;
+  let endpoint = `${BACKEND_URL}/users`;
 
   const response = await fetch(endpoint, requestOptions);
 
@@ -61,3 +58,27 @@ export async function getUsers(token) {
   return data;
 }
 
+export async function updateUserProfile(userId, updates, token) {
+  const response = await fetch(`${BACKEND_URL}/users/${userId}/edit-profile`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(updates),
+  });
+
+  // 204 means No Content — don't try to parse JSON
+  if (response.status === 204) {
+    return null;
+  }
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Failed to update profile");
+  }
+
+  // Safe to parse JSON now
+  const data = await response.json();
+  return data;
+}

@@ -1,6 +1,84 @@
+import { useState } from "react";
 import profileIcon from "../assets/profileIcon.jpg";
+import { useUser } from "../context/UserContext";
+import { removeFriend, updateFriendRequest } from "../services/friends";
 
-const FriendCard = ({ friend, requests }) => {
+const FriendCard = ({
+  friend,
+  requests,
+  setFriendsList,
+  requestId,
+  setFriendRequestsList,
+}) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const { user, token, initialize } = useUser();
+  // Accept friend request handler
+  const handleAccept = async (requestId, requestorFriend) => {
+    if (!requests || !token) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await updateFriendRequest(
+        token,
+        user.id,
+        requestId,
+        "accept"
+      );
+      setFriendRequestsList((prevList) =>
+        prevList.filter((req) => req.id !== response.friend_request.id)
+      );
+      console.log(requestorFriend);
+
+      setFriendsList((prev) => [...prev, { ...requestorFriend }]);
+    } catch (err) {
+      setError(err.message || "Failed to accept friend request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Decline friend request handler
+  const handleDecline = async (requestId) => {
+    console.log(requestId);
+    console.log(friend);
+
+    if (!requests || !token) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await updateFriendRequest(
+        token,
+        user.id,
+        requestId,
+        "decline"
+      );
+      setFriendRequestsList((prevList) =>
+        prevList.filter((req) => req.id !== response.friend_request.id)
+      );
+    } catch (err) {
+      setError(err.message || "Failed to decline friend request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    console.log("hello handle dlelte");
+
+    try {
+      const res = await removeFriend(token, user.id, friend.id);
+      console.log(res.message); // e.g. "Friend removed successfully"
+
+      // Optionally update the UI (optimistic rendering)
+      setFriendsList((prev) => prev.filter((f) => f.id !== friend.id));
+    } catch (error) {
+      console.error("Remove friend failed:", error.message);
+    }
+  };
+
   return (
     <div
       className="is-flex is-align-items-center is-justify-content-space-between mb-4 pb-4"
@@ -53,6 +131,7 @@ const FriendCard = ({ friend, requests }) => {
               transition: "all 0.3s ease",
               boxShadow: "0 2px 8px rgba(139, 69, 193, 0.3)",
             }}
+            onClick={() => handleAccept(requestId, friend)}
           >
             Accept
           </button>
@@ -66,6 +145,7 @@ const FriendCard = ({ friend, requests }) => {
               transition: "all 0.3s ease",
               boxShadow: "0 2px 8px rgba(192, 192, 192, 0.3)",
             }}
+            onClick={() => handleDecline(requestId)}
           >
             Decline
           </button>
@@ -82,6 +162,7 @@ const FriendCard = ({ friend, requests }) => {
             transition: "all 0.3s ease",
             boxShadow: "0 2px 8px rgba(108, 117, 125, 0.3)",
           }}
+          onClick={() => handleDelete()}
         >
           Remove Friend
         </button>

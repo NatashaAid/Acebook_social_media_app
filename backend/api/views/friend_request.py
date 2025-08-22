@@ -14,6 +14,7 @@ def friend_request(request, user_id):
     """Handle POST (create friend request) requests and GET(friend requests)"""
     if request.method=="POST":     
         try:
+            print("hellooooo 17 17")
             body =json.loads(request.body.decode("utf-8"))
             receiver_id = body.get("receiver_id")
 
@@ -73,11 +74,12 @@ def friend_request(request, user_id):
 @csrf_exempt
 @require_http_methods(["PATCH"])
 def update_friend_request(request, user_id, request_id):
-    """ PATCH /users/:userId/friend-requests/:requestId Action: accept or decline. Only the receiver can accept/decline a request from requestorr
+    """ PATCH /users/:userId/friend-requests/:requestId Action: accept or decline. Only the receiver can accept/decline a request from requestor
     If I accept, set status='accepted' and both users as friends
-    If Ii decline, set status='denied'
+    If I decline, set status='denied'
     """
     try:
+        print("hello python 81!!!!!")
         # User id matching logged in user
         if int(user_id) != int(request.user_id):
             return JsonResponse({"error": "You are unauthorised to access this page"}, status=403)
@@ -88,19 +90,23 @@ def update_friend_request(request, user_id, request_id):
             return JsonResponse({"error": "Please either 'accept' or 'decline' this friend request"}, status=400)
 
         fr = FriendRequest.objects.get(id=request_id)
+        print(fr, "FR FR FR")
     except FriendRequest.DoesNotExist:
         return JsonResponse({"error": "Friend request not found"}, status=404)
     except ValueError:
         return JsonResponse({"error": "Invalid IDs"}, status=400)
-
+    
     # only the receiver can accept or decline friend reqquest
+    print(fr.receiver.id,"LINE99")
+    print(request.user_id, "LINE100")
     if fr.receiver.id != int(request.user_id):
+        print(fr.receiver.id != int(request.user_id))
         return JsonResponse({"error": "Not authorised to carry this out"}, status=403)
-
-    # only a pending request can be acceoted ir declined
+    print("101 SHSJSJSJSJ")
+    # only a pending request can be accepted or declined
     if fr.status != "pending":
         return JsonResponse({"error": "Friend request not pending"}, status=400)
-
+    print("101 SHSJSJSJSJ")
     if action == "accept":
         fr.status = "accepted"
         fr.save()
@@ -127,3 +133,35 @@ def update_friend_request(request, user_id, request_id):
         "created_at": fr.created_at.isoformat(),
     }
     return JsonResponse({"friend_request": data, "message": msg, "token": token}, status=200)
+
+
+@csrf_exempt
+@token_required
+def get_sent_friend_requests(request, user_id):
+    """POST /users/:userId/sent-friend-requests → View friend requests sent by the user"""
+    print('LINE 142')
+    if request.method != 'POST':
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+
+    if request.user_id != int(user_id):
+        return JsonResponse({"error": "Unauthorized"}, status=403)
+
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        return JsonResponse({"error": "User not found"}, status=404)
+
+    sent_requests = user.sent_friend_requests.all().order_by('-created_at')
+
+    data = [
+        {
+            "id": fr.id,
+            "receiver": model_to_dict(fr.receiver, fields=["id", "first_name", "last_name", "email"]),
+            "status": fr.status,
+            "created_at": fr.created_at.isoformat(),
+        }
+        for fr in sent_requests
+    ]
+    print(data, "DATA HELLO HELLO")
+
+    return JsonResponse({"sent_friend_requests": data}, status=200)

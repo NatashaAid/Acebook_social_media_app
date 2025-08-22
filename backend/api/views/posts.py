@@ -41,6 +41,7 @@ def posts(request):
             'first_name': post.user.first_name,
             'last_name': post.user.last_name,
             'email': post.user.email,
+            'profile_pic': post.user.profile_pic.url if post.user.profile_pic else None
             
         }
             post_dict['published_date'] = post.published_date
@@ -111,6 +112,7 @@ def posts(request):
                         'id': post.user.id,
                         'first_name': post.user.first_name,
                         'last_name': post.user.last_name,
+                        'profile_pic': post.user.profile_pic.url if post.user.profile_pic else None
                     },
                     'text': post.text,
                     'image_url': post.image_url if post.image_url else None,
@@ -118,6 +120,8 @@ def posts(request):
                     'likes_count': post.likes.count(),
                     'liked_by_user_ids': list(post.likes.values_list('id', flat=True)),
                 }
+
+           
 
                 token = generate_token(user.id)
                 return JsonResponse({'post': post_data, 'message': 'Post created', 'token': token}, status=201)
@@ -159,6 +163,7 @@ def single_post(request, post_id):
                     'first_name': post.user.first_name,
                     'last_name': post.user.last_name,
                     'email': post.user.email,
+                    'profile_pic': post.user.profile_pic.url if post.user.profile_pic else None
                 },
                 'text': post.text,
                 'image_url': post.image_url.url if post.image_url else None,

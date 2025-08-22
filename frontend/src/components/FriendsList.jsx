@@ -4,7 +4,7 @@ import { getAllFriends } from "../services/friends";
 import FriendCard from "./FriendCard";
 import { useNavigate } from "react-router-dom";
 
-const FriendsList = () => {
+const FriendsList = ({ friendRequestsList }) => {
   const { user, initialized, token } = useUser();
   const [friendsList, setFriendsList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -40,21 +40,33 @@ const FriendsList = () => {
     }
 
     fetchAllFriends();
-  }, [initialized, token, user, navigate]);
+  }, [initialized, token, user, navigate, friendRequestsList]);
   console.log(friendsList);
 
   return (
-    <ul
-      style={{
-        maxHeight: "500px",
-        overflowY: "auto",
-        paddingRight: "1rem",
-      }}
-    >
-      {friendsList.map((friend) => (
-        <FriendCard key={friend.firstName} friend={friend} requests={false} />
-      ))}
-    </ul>
+    <>
+      {friendsList.length == 0 && (
+        <h2 style={{ color: "#999", fontStyle: "italic", marginTop: "2rem" }}>
+          No Friends
+        </h2>
+      )}
+      <ul
+        style={{
+          maxHeight: "500px",
+          overflowY: "auto",
+          paddingRight: "1rem",
+        }}
+      >
+        {friendsList.map((friend) => (
+          <FriendCard
+            setFriendsList={setFriendsList}
+            key={friend.id}
+            friend={friend}
+            requests={false}
+          />
+        ))}
+      </ul>
+    </>
   );
 };
 

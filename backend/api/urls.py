@@ -12,7 +12,7 @@ from .views.posts import posts, like_unlike_post
 
 from .views.authentication import create_token, protected_endpoint
 from .views.comments import comments, delete_comment_by_id
-from .views.friend_request import friend_request, update_friend_request 
+from .views.friend_request import friend_request, update_friend_request , get_sent_friend_requests
 from .views.friends import get_user_friends, remove_friend
 
 
@@ -31,7 +31,7 @@ urlpatterns = [
     path('users/<int:user_id>/friend-requests', friend_request),
     path('users/<int:user_id>/friend-requests/<int:request_id>', update_friend_request),
     path('users/<int:user_id>/friends', get_user_friends),
-
+    path('users/<int:user_id>/sent-friend-requests', get_sent_friend_requests),
     path('users/<int:user_id>/edit-profile', update_user_profile),
 
 

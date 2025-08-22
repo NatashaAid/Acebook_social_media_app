@@ -9,7 +9,7 @@ import { MessageSquare } from "lucide-react";
 import DeleteButton from "./DeleteButton";
 import { deletePost } from "../services/posts";
 
-const PostCard = ({ post, setPosts, onDelete }) => {
+const PostCard = ({ post, setPosts, onDelete, fromSinglePostPage }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [likes, setLikes] = useState(post.likes_count || 0);
@@ -37,13 +37,13 @@ const PostCard = ({ post, setPosts, onDelete }) => {
       await onDelete(post.id);
     }
 
-  try {
-    await deletePost(post.id, token);
-    if (setPosts) {
-      setPosts(prev => prev.filter(p => p.id !== post.id));
+    try {
+      await deletePost(post.id, token);
+      if (setPosts) {
+        setPosts((prev) => prev.filter((p) => p.id !== post.id));
+      }
     } catch (error) {
       console.error("Failed to delete post:", error);
-
     }
   };
 
@@ -142,7 +142,7 @@ const PostCard = ({ post, setPosts, onDelete }) => {
         maxWidth: "65rem",
         width: "100%",
         margin: "1rem auto",
-        marginBottom: "5rem",
+        marginBottom: fromSinglePostPage ? "0" : "5rem", // 👈 Conditional style
         padding: "1.5rem",
         backgroundColor: "#fafafaff",
         borderRadius: "0px 0px 8px 8px",
@@ -157,7 +157,7 @@ const PostCard = ({ post, setPosts, onDelete }) => {
       {/* Profile Image */}
       <div className="mr-4">
         <img
-          src={profileIcon}
+          src={post.user.profile_pic}
           alt="Profile"
           className="is-rounded"
           style={{
@@ -166,7 +166,7 @@ const PostCard = ({ post, setPosts, onDelete }) => {
             marginRight: "1rem",
             borderRadius: "50%",
             objectFit: "cover",
-            border: "1px black solid",
+            border: "2px solid #8b45c1",
           }}
         />
       </div>
@@ -184,12 +184,17 @@ const PostCard = ({ post, setPosts, onDelete }) => {
             {post.user.first_name} {post.user.last_name}
           </p>
           <p
-            className="is-size-9 has-text-black mb-0 has-text-left p-0"
-            style={{ color: "#a0a0a0" }}
+            className="is-size-9 mb-0 has-text-left p-0"
+            style={{ color: "#575757ff" }}
           >
             {new Date(post.published_date).toLocaleDateString()}
           </p>
-          <p className="mb-3 has-text-black has-text-left p-0">{post.text}</p>
+          <p
+            style={{ fontSize: "1rem" }}
+            className="mb-3 has-text-black has-text-left p-0"
+          >
+            {post.text}
+          </p>
 
           {/* Post Image */}
           {post.image_url && (
@@ -211,8 +216,8 @@ const PostCard = ({ post, setPosts, onDelete }) => {
           )}
 
           <p
-            className="is-size-7 mb-2 has-text-left p-0"
-            style={{ color: "#666666" }}
+            className="mb-2 has-text-left p-0"
+            style={{ color: "#666666", fontSize: "0.8rem" }}
           >
             {likes} {likes === 1 ? "Like" : "Likes"}
           </p>

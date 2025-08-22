@@ -29,8 +29,12 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
     }
   }
 
+  function handleCommentChange(event) {
+    setComment(event.target.value);
+  }
+
   return (
-   <>
+    <>
       {error && (
         <p
           id="message"
@@ -41,7 +45,6 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
             marginTop: "-4rem",
             fontWeight: "500",
             color: "#b4004e", // Error red
-
           }}
         >
           {error}
@@ -56,7 +59,7 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
             width: "100%",
             maxWidth: "65rem",
             margin: "1rem auto",
-            marginBottom: "5rem",
+            marginBottom: "20rem",
             padding: "1.5rem",
             backgroundColor: "#fafafa", // Light white-silver
             borderRadius: "0 0 8px 8px",
@@ -101,7 +104,6 @@ function CreateCommentForm({ postId, onCommentSubmitted }) {
         </form>
       </div>
     </>
-
   );
 }
 
