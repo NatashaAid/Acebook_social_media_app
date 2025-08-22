@@ -7,8 +7,6 @@ import CommentList from "../../components/CommentList";
 
 import CreateCommentForm from "../../components/CreateCommentForm";
 
-import CommentList from "../../components/CommentList";
-
 export function SinglePostPage() {
   const { postId } = useParams();
   const [post, setPost] = useState(null);
@@ -16,7 +14,6 @@ export function SinglePostPage() {
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -33,7 +30,6 @@ export function SinglePostPage() {
         setLoading(false);
       });
   }, [navigate, postId]);
-
 
   const token = localStorage.getItem("token");
   if (!token) {
@@ -58,12 +54,18 @@ export function SinglePostPage() {
     return <h1>Loading.....</h1>;
   }
 
-
   return (
     <>
       <div className="feed" role="feed">
-        {post && <PostCard post={post} onDelete={handleDeletePost} />}
+        {post && (
+          <PostCard
+            post={post}
+            onDelete={handleDeletePost}
+            fromSinglePostPage={true}
+          />
+        )}
       </div>
+      {post && <CommentList postId={post.id} refreshFlag={refreshComments} />}
 
       {post && (
         <CreateCommentForm
@@ -71,11 +73,6 @@ export function SinglePostPage() {
           onCommentSubmitted={handleNewComment}
         />
       )}
-
-
-      
-      {post && <CommentList postId={post.id} refreshFlag={refreshComments} />}
-
     </>
   );
 }

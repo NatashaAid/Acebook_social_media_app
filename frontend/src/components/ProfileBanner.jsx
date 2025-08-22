@@ -82,13 +82,12 @@
 
 // export default ProfileBanner;
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import profileIcon from "../assets/profileIcon.jpg";
 import { useUser } from "../context/UserContext";
 
-import { uploadProfilePicture } from "../services/users";
-
+import { updateUserProfile, uploadProfilePicture } from "../services/users";
 
 const ProfileBanner = () => {
   const { user, token, updateUser } = useUser();
@@ -97,6 +96,12 @@ const ProfileBanner = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const fileInputRef = useRef(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [newBio, setNewBio] = useState(user.bio || "");
+
+  useEffect(() => {
+    setNewBio(user.bio || "");
+  }, [user.bio]); // Run when bio changes
 
   const handleImageClick = () => {
     fileInputRef.current?.click();
@@ -106,13 +111,13 @@ const ProfileBanner = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please select an image file');
+    if (!file.type.startsWith("image/")) {
+      setUploadError("Please select an image file");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Image must be smaller than 5MB');
+      setUploadError("Image must be smaller than 5MB");
       return;
     }
 
@@ -127,19 +132,16 @@ const ProfileBanner = () => {
       }
 
       if (response.token) {
-        localStorage.setItem('token', response.token);
-
+        localStorage.setItem("token", response.token);
       }
-
     } catch (error) {
-      console.error('Upload failed:', error);
-      setUploadError(error.message || 'Failed to upload image');
-
+      console.error("Upload failed:", error);
+      setUploadError(error.message || "Failed to upload image");
     } finally {
       setIsUploading(false);
 
       if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+        fileInputRef.current.value = "";
       }
     }
   };
@@ -148,7 +150,44 @@ const ProfileBanner = () => {
     return user.profile_pic || profileIcon;
   };
 
+  const handleEditClick = () => {
+    setIsEditing(true);
+  };
+
+  // const handleSaveClick = () => {
+  //   setIsEditing(false);
+  //   updateBio(newBio); // Call parent-provided function or local update
+  // };
+
+  // const handleCancelClick = () => {
+  //   setIsEditing(false);
+  //   setNewBio(user.bio); // Reset changes
+  // };
   console.log(user);
+  const handleSaveClick = async () => {
+    if (!newBio || newBio.length > 200) {
+      alert("Bio must be between 1 and 200 characters.");
+      return;
+    }
+
+    try {
+      const response = await updateUserProfile(user.id, { bio: newBio }, token);
+
+      if (updateUser) {
+        updateUser(response.user);
+      }
+
+      localStorage.setItem("token", response.token || token); // optional token refresh
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Failed to update bio:", error);
+      alert(error.message || "Could not update bio.");
+    }
+  };
+  const handleCancelClick = () => {
+    setIsEditing(false);
+    setNewBio(user.bio); // Reset the bio back to what's in the user context
+  };
 
   return (
     <div
@@ -162,64 +201,64 @@ const ProfileBanner = () => {
       <div className="columns is-vcentered">
         {/* Profile Image Column */}
         <div className="column is-narrow">
-          <div style={{ position: 'relative', display: 'inline-block' }}>
-          <img
-            className="is-rounded"
-            style={{
-              width: "250px",
-              height: "250px",
-              border: "4px solid #6b72802e",
-              boxShadow: "0 8px 16px rgba(0, 0, 0, 0.15)",
-              borderRadius: "50%",
-              cursor: "pointer",
-              opacity: isUploading ? 0.7 : 1,
-              transition: "opacity 0.3s ease",
-            }}
+          <div style={{ position: "relative", display: "inline-block" }}>
+            <img
+              className="is-rounded custom-img-banner"
+              style={{
+                width: "250px",
+                height: "250px",
+                borderRadius: "50%",
+                cursor: "pointer",
+                opacity: isUploading ? 0.7 : 1,
+                transition: "opacity 0.3s ease",
+              }}
               src={getProfileImageSrc()}
               alt="Profile"
               onClick={handleImageClick}
               title="Click to change profile picture"
-          />
-          {/* Loading overlay */}
-          {isUploading && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                color: '#6b7280',
-                fontSize: '14px',
-                fontWeight: 'bold',
-              }}
-            >
-              Uploading...
-            </div>
-          )}
-          
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            style={{ display: 'none' }}
-          />
+            />
+            {/* Loading overlay */}
+            {isUploading && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                  color: "#6b7280",
+                  fontSize: "14px",
+                  fontWeight: "bold",
+                }}
+              >
+                Uploading...
+              </div>
+            )}
+
+            {/* Hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              style={{ display: "none" }}
+            />
           </div>
 
-        {/* Error message */}
-        {uploadError && (
-          <p style={{ 
-            color: '#e53e3e', 
-            fontSize: '12px', 
-            marginTop: '8px',
-            textAlign: 'center',
-            maxWidth: '250px'
-          }}>
-            {uploadError}
-          </p>
-        )}
-      </div>
+          {/* Error message */}
+          {uploadError && (
+            <p
+              style={{
+                color: "#e53e3e",
+                fontSize: "12px",
+                marginTop: "8px",
+                textAlign: "center",
+                maxWidth: "250px",
+              }}
+            >
+              {uploadError}
+            </p>
+          )}
+        </div>
 
         {/* Profile Info Column */}
         <div className="column">
@@ -238,8 +277,64 @@ const ProfileBanner = () => {
             </h2>
 
             {/* Bio */}
-            <div id="bio" className="box has-text-grey custom-bio">
+            {/* <div id="bio" className="box has-text-grey custom-bio">
               {user.bio}
+            </div> */}
+            <div
+              className="box"
+              id="bio"
+              style={{
+                backgroundColor: "white",
+                minHeight: "100px",
+                color: "#5c5c5cff",
+              }}
+            >
+              {isEditing ? (
+                <>
+                  <textarea
+                    className="textarea"
+                    value={newBio}
+                    onChange={(e) => setNewBio(e.target.value)}
+                    rows="4"
+                    style={{ color: "#848484ff", backgroundColor: "white" }}
+                  ></textarea>
+
+                  <div className="mt-2 buttons is-right">
+                    <button
+                      className="button is-success is-small"
+                      onClick={handleSaveClick}
+                    >
+                      Save
+                    </button>
+                    <button
+                      className="button is-light is-small"
+                      onClick={handleCancelClick}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    style={{
+                      color: "#333333 !important",
+                      textAlign: "left !important",
+                      padding: "0 !important",
+                      display: "block !important",
+                      margin: "0 0 1rem 0",
+                    }}
+                  >
+                    {user.bio || "No bio yet."}
+                  </div>
+                  <button
+                    className="button is-small  mt-2 edit-bio-custom"
+                    onClick={handleEditClick}
+                  >
+                    Edit Bio
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Buttons */}

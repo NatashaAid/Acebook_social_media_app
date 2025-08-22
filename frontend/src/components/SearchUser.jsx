@@ -3,7 +3,7 @@ import { getUsers } from "../services/users";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
 import profileIcon from "../assets/profileIcon.jpg";
-import { sendFriendRequest } from "../services/friends";
+import { getSentFriendRequests, sendFriendRequest } from "../services/friends";
 
 const SearchFriend = ({ friendRequestsList }) => {
   const [usersList, setUsersList] = useState([]);
@@ -11,8 +11,9 @@ const SearchFriend = ({ friendRequestsList }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const { user, initialized, token } = useUser();
-
-  console.log(friendRequestsList);
+  const [sentRequestsList, setSentRequestsList] = useState([]);
+  const [error, setError] = useState(false);
+  console.log(sentRequestsList, "shshshshSHSHSSH!!!");
 
   const userFound = (user, search) => {
     return (
@@ -31,22 +32,49 @@ const SearchFriend = ({ friendRequestsList }) => {
       const loggedInUserId = user.id;
       const response = await sendFriendRequest(token, loggedInUserId, friendId);
       console.log("Friend request sent:", response);
+
+      // Optimistically update sentRequestsList with the new friend request
+      const newRequest = {
+        id: response.friend_request.id, // assuming response has the new request's id
+        receiver: {
+          id: friendId,
+        },
+        status: response.friend_request.status || "pending",
+        created_at:
+          response.friend_request.created_at || new Date().toISOString(),
+      };
+
+      setSentRequestsList((prevList) => [...prevList, newRequest]);
     } catch (error) {
       console.error("Failed to send friend request:", error);
     }
   }
 
   function requestStatus(searchedFriendId) {
-    if (!Array.isArray(friendRequestsList)) return null;
+    if (!Array.isArray(friendRequestsList) || !Array.isArray(sentRequestsList))
+      return null;
 
     // Prevent sending request to self
     if (searchedFriendId === user.id) return false;
 
-    const request = friendRequestsList.find(
+    // Check if incoming friend request exists from searchedFriendId
+    const incomingRequest = friendRequestsList.find(
       (request) => request?.requestor?.id === searchedFriendId
     );
+    if (incomingRequest) {
+      return incomingRequest.status; // e.g. 'pending', 'accepted'
+    }
 
-    return request ? request.status : null;
+    // Check if user has already sent a friend request to searchedFriendId
+    const outgoingRequest = sentRequestsList.find(
+      (request) => request?.receiver?.id === searchedFriendId
+    );
+    if (outgoingRequest) {
+      return outgoingRequest.status; // e.g. 'pending', 'accepted'
+    }
+
+    // No request found (either sent or received)
+    return null;
   }
 
   useEffect(() => {
@@ -54,7 +82,6 @@ const SearchFriend = ({ friendRequestsList }) => {
     async function fetchAllUsers() {
       try {
         const data = await getUsers(token);
-        console.log(data.users);
 
         setUsersList(data.users);
         localStorage.setItem("token", data.token);
@@ -81,9 +108,39 @@ const SearchFriend = ({ friendRequestsList }) => {
     fetchAllUsers();
   }, [user, initialized, navigate, token]);
 
-  // console.log(input);
-  // console.log(usersList);
-  console.log(searchedUsers);
+  useEffect(() => {
+    setLoading(true);
+
+    async function fetchSentRequests() {
+      try {
+        const data = await getSentFriendRequests(token, user.id);
+
+        // Assuming token stays same, no need to reset in localStorage, but if it does:
+        // localStorage.setItem("token", data.token);
+
+        console.log("Sent Friend Requests:", data);
+
+        setSentRequestsList(data);
+      } catch (error) {
+        console.log(error.message);
+        if (error.message.includes("Unauthorized")) {
+          navigate("/");
+        } else {
+          setError("Failed to fetch Sent Friend Requests. Please try again.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (!initialized) return;
+    if (!user || !token) {
+      navigate("/");
+      return;
+    }
+
+    fetchSentRequests();
+  }, [initialized, token, user, navigate]);
 
   //
   //

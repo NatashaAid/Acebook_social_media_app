@@ -45,3 +45,22 @@
     text-align: center;
   }
 }
+.custom-img-banner {
+  border: 1px solid grey;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  transition: border 0.3s ease;
+}
+
+.custom-img-banner:hover {
+  border: 1px solid purple;
+}
+
+.edit-bio-custom {
+  background-color: #7c3aed;
+  transition: background-color 0.3s ease;
+  border-radius: 10px;
+}
+
+.edit-bio-custom:hover {
+  background-color: #8b45c1;
+}

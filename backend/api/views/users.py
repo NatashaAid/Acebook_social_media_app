@@ -108,7 +108,7 @@ def update_user_profile(request, user_id):
         user = User.objects.get(id=user_id)
         bio = None
         profile_pic = request.FILES.get('profile_pic', None) # Handles profile picture update through multipart form data
-
+        print("I AM SO TIRED")
         # Handles bio update (from JSON or multipart form)
         if request.body:
             try:

@@ -151,7 +151,7 @@ const CreatePost = ({ setPosts }) => {
       )}
       <div className="is-flex is-align-items-center mb-6">
         <img
-          src={profileIcon}
+          src={user.profile_pic}
           alt=""
           style={{
             width: "5rem",
@@ -159,7 +159,7 @@ const CreatePost = ({ setPosts }) => {
             marginRight: "1rem",
             borderRadius: "50%",
             objectFit: "cover",
-            border: "1px black solid",
+            border: "2px solid #8b45c1",
           }}
         />
 

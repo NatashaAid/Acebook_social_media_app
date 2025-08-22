@@ -10,7 +10,6 @@ import { getFriendRequests } from "../../services/friends";
 import { Users } from "lucide-react";
 import { UserCheck, Clock } from "lucide-react";
 
-
 const FriendsPage = () => {
   const [friendRequestsList, setFriendRequestsList] = useState([]);
   const navigate = useNavigate();
@@ -28,7 +27,11 @@ const FriendsPage = () => {
         localStorage.setItem("token", data.token);
         console.log(data);
 
-        setFriendRequestsList(data.friend_requests);
+        const validRequests = data.friend_requests.filter(
+          (friendReq) => friendReq.status === "pending"
+        );
+
+        setFriendRequestsList(validRequests);
       } catch (error) {
         console.log(error.message);
         if (error.message.includes("Unauthorized — please log in again.")) {
@@ -84,7 +87,7 @@ const FriendsPage = () => {
           </div>
 
           <div className="px-4">
-            <FriendsList />
+            <FriendsList friendRequestsList={friendRequestsList} />
           </div>
         </div>
 
@@ -118,7 +121,10 @@ const FriendsPage = () => {
           </div>
 
           <div className="px-4">
-            <FriendsRequestList friendRequestsList={friendRequestsList} />
+            <FriendsRequestList
+              setFriendRequestsList={setFriendRequestsList}
+              friendRequestsList={friendRequestsList}
+            />
           </div>
         </div>
       </div>

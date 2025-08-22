@@ -15,7 +15,7 @@ const DeleteButton = ({ onDelete }) => {
       aria-label="Delete"
       type="button"
     >
-      <MdDeleteOutline className="delete-icon" />
+      <MdDeleteOutline size={20} className="delete-icon" />
     </button>
   );
 };
