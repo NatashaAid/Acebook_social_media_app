@@ -44,7 +44,7 @@ const CommentCard = ({ comment, postId, onCommentDeleted }) => {
     >
       <div className="mr-4">
         <img
-          src={comment.user.profile_picture_url || profileIcon}
+          src={comment.user.profile_pic || profileIcon}
           alt="Profile"
           className="is-rounded"
           style={{
